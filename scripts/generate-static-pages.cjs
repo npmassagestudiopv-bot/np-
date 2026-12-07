@@ -4,34 +4,16 @@ const legacyRedirects = require('../src/router/legacyRedirects.json');
 
 const escape = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const absolute = (value, base) => new URL(value, base).href;
-const LOGO = 'https://storage.helloreaddy.io/project_files/ac01bae9-5287-435a-8690-39522f5115fa/a44364ff-b9d6-4117-8394-dcd7f0becbd6_compressed_--.webp';
 
-function seoHead(seo, base, lang) {
-  const meta = (name, content, property = false) => content ? `<meta ${property ? 'property' : 'name'}="${escape(name)}" content="${escape(content)}">` : '';
-  const canonical = seo.canonical ? absolute(seo.canonical, base) : undefined;
-  const image = seo.og?.image || LOGO;
+function seoHead(head) {
+  const element = (tag, attributes) => `<${tag} ${Object.entries(attributes)
+    .map(([name, value]) => `${name}="${escape(value)}"`).join(' ')}>`;
   return [
-    `<title>${escape(seo.title)}</title>`,
-    meta('description', seo.description),
-    meta('robots', seo.noIndex ? 'noindex, nofollow' : seo.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'),
-    meta('last-modified', seo.lastModified),
-    canonical ? `<link rel="canonical" href="${escape(canonical)}">` : '',
-    ...(seo.hreflangs || []).map((item) => `<link rel="alternate" hreflang="${escape(item.lang)}" href="${escape(absolute(item.url, base))}">`),
-    meta('og:title', seo.og?.title || seo.title, true),
-    meta('og:description', seo.og?.description || seo.description, true),
-    meta('og:url', seo.og?.url || canonical, true),
-    meta('og:type', seo.og?.type || 'website', true),
-    meta('og:image', image, true),
-    meta('og:locale', seo.og?.locale || (lang === 'en' ? 'en_US' : 'bg_BG'), true),
-    meta('og:site_name', 'NP Massage Studio', true),
-    ...(seo.og?.localeAlternate || []).map((item) => meta('og:locale:alternate', item, true)),
-    meta('twitter:card', seo.twitter?.card || 'summary_large_image'),
-    meta('twitter:title', seo.twitter?.title || seo.title),
-    meta('twitter:description', seo.twitter?.description || seo.description),
-    meta('twitter:image', seo.twitter?.image || image),
-    ...Object.entries({ 'geo.placename': seo.geo?.placename, 'geo.region': seo.geo?.region, 'geo.position': seo.geo?.position, ICBM: seo.geo?.icbm }).map(([key, value]) => meta(key, value)),
-    ...(seo.schemas || []).map((schema) => `<script type="application/ld+json" data-dynamic-seo="true">${JSON.stringify({ '@context': 'https://schema.org', '@type': schema.type, ...schema.data }).replace(/</g, '\\u003c')}</script>`),
-  ].filter(Boolean).join('\n');
+    `<title>${escape(head.title)}</title>`,
+    ...head.meta.map((attributes) => element('meta', attributes)),
+    ...head.links.map((attributes) => element('link', attributes)),
+    ...head.schemas.map((json) => `<script type="application/ld+json" data-dynamic-seo="true">${json}</script>`),
+  ].join('\n');
 }
 
 async function main() {
@@ -50,14 +32,19 @@ async function main() {
   const cleanTemplate = template
     .replace(/<title>[\s\S]*?<\/title>/gi, '')
     .replace(/<meta\b[^>]*(?:name="(?:description|robots|last-modified|geo\.[^"]*|ICBM|twitter:[^"]*)"|property="og:[^"]*")[^>]*>/gi, '')
-    .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi, '')
+    .replace(/<link\b[^>]*rel="canonical"[^>]*>|<link\b(?=[^>]*rel="alternate")(?=[^>]*hreflang=)[^>]*>/gi, '')
     .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');
   const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom' });
   const excluded = new Set();
   const results = [];
   try {
     const { renderPage, readPublicPosts } = await server.ssrLoadModule('/scripts/render-pages.tsx');
+    const { resolveSeoHead } = await server.ssrLoadModule('/src/lib/seoMetadata.ts');
     const posts = await readPublicPosts();
+    const renderDocument = (html, seo, lang) => cleanTemplate
+      .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+      .replace('</head>', () => `${seoHead(resolveSeoHead(seo, base))}\n</head>`)
+      .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
     for (const url of pageUrls) {
       const pathname = new URL(url).pathname;
       const { html, seo } = await renderPage(pathname, posts);
@@ -65,16 +52,14 @@ async function main() {
       const canonical = absolute(seo.canonical, base);
       if (seo.noIndex || canonical !== url) excluded.add(url);
       const lang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'bg';
-      const document = cleanTemplate.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
-        .replace('</head>', `${seoHead(seo, base, lang)}\n</head>`)
-        .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+      const document = renderDocument(html, seo, lang);
       const dir = path.join(out, pathname.replace(/^\//, ''));
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), document);
       results.push({ path: pathname, canonical, noIndex: Boolean(seo.noIndex), bytes: Buffer.byteLength(document) });
     }
     const { html, seo } = await renderPage('/404', posts);
-    fs.writeFileSync(path.join(out, '404.html'), cleanTemplate.replace('</head>', `${seoHead(seo, base, 'bg')}\n</head>`).replace('<div id="root"></div>', `<div id="root">${html}</div>`));
+    fs.writeFileSync(path.join(out, '404.html'), renderDocument(html, seo, 'bg'));
     const canonicalPaths = new Set(results.filter((page) => !page.noIndex && absolute(page.path, base) === page.canonical).map((page) => page.path));
     for (const [from, to] of Object.entries(legacyRedirects)) {
       if (!canonicalPaths.has(to) || results.some((page) => page.path === from)) throw new Error(`Invalid legacy redirect: ${from} → ${to}`);

@@ -39,6 +39,7 @@ function options(args, pages) {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--base-url' && args[i + 1]) baseUrl = args[++i];
     else if (args[i] === '--paths' && args[i + 1]) paths = args[++i].split(',');
+    else if (args[i] === '--all') { paths = [...pages.keys()]; includeMeta = true; }
     else if (args[i] === '--launch') { paths = localLaunchPaths; includeMeta = true; }
     else if (args[i] === '--meta') includeMeta = true;
     else if (args[i] === '--json') json = true;
@@ -66,7 +67,8 @@ async function checkPage(baseUrl, path, agent, expected) {
     const document = dom.window.document;
     result.title = document.title.trim();
     result.lang = document.documentElement.lang;
-    result.robots = [...document.querySelectorAll('meta[name="robots"]')].map((meta) => meta.content)
+    const robotsSelector = agent === 'googlebot' ? 'meta[name="robots"], meta[name="googlebot"]' : 'meta[name="robots"]';
+    result.robots = [...document.querySelectorAll(robotsSelector)].map((meta) => meta.content)
       .concat(response.headers.get('x-robots-tag') || '').filter(Boolean).join('; ');
     result.canonical = [...document.querySelectorAll('link[rel="canonical"]')].map((link) => link.getAttribute('href'));
     const noIndex = /\b(?:noindex|none)\b/i.test(result.robots);

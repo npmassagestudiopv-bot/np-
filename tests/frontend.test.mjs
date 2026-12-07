@@ -121,7 +121,16 @@ test('Admin article previews preserve Markdown while blocking executable HTML', 
 test('SEO updates canonical/locale/schema content even with unchanged titles and schema counts', async () => {
   function SeoProbe({ options }) { useSeo(options); return null; }
   const shared = { title: 'Same title', description: 'Same description' };
-  await mount(element(SeoProbe, { options: { ...shared, canonical: '/blog', og: { localeAlternate: ['en_US'] }, schemas: [{ type: 'WebPage', data: { name: 'A' } }] } }));
+  const inheritedImageWidth = document.createElement('meta');
+  inheritedImageWidth.setAttribute('property', 'og:image:width');
+  inheritedImageWidth.content = '512';
+  document.head.appendChild(inheritedImageWidth);
+  await mount(element(SeoProbe, { options: {
+    ...shared, canonical: '/blog', og: { localeAlternate: ['en_US'], image: '/share.webp' },
+    schemas: [{ type: 'WebPage', data: { name: 'A' } }],
+  } }));
+  assert.equal(document.querySelector('meta[property="og:image"]').content, 'https://npmassagestudio.com/share.webp');
+  assert.equal(document.querySelector('meta[property="og:image:width"]'), null);
   await mount(element(SeoProbe, { options: { ...shared, canonical: 'https://npmassagestudio.com/en/blog', schemas: [{ type: 'WebPage', data: { name: 'B' } }] } }));
   assert.equal(document.querySelector('link[rel=canonical]').href, 'https://npmassagestudio.com/en/blog');
   assert.equal(document.querySelector('meta[property="og:url"]').content, 'https://npmassagestudio.com/en/blog');
@@ -132,6 +141,7 @@ test('SEO updates canonical/locale/schema content even with unchanged titles and
   assert.equal(schema.url, 'https://npmassagestudio.com/en/blog');
   await mount(element(SeoProbe, { options: { title: '404', description: 'Missing', noIndex: true } }));
   assert.equal(document.querySelectorAll('script[type="application/ld+json"],link[rel=canonical]').length, 0);
+  assert.equal(document.querySelector('meta[property="og:url"]'), null);
   assert.match(document.querySelector('meta[name=robots]').content, /noindex/);
 });
 
@@ -251,6 +261,11 @@ test('All 102 sitemap routes have real content, unique metadata, correct languag
     assert.equal(document.querySelectorAll('h1').length, 1, page.path);
     assert.equal(document.querySelectorAll('link[rel=canonical]').length, 1, page.path);
     assert.equal(document.querySelector('link[rel=canonical]').href, page.canonical, page.path);
+    for (const field of ['title', 'description', 'url', 'image']) {
+      assert.equal(document.querySelectorAll(`meta[property="og:${field}"]`).length, 1, `${page.path}: og:${field}`);
+      assert.ok(document.querySelector(`meta[property="og:${field}"]`).content.trim(), page.path);
+    }
+    assert.equal(document.querySelector('meta[property="og:url"]').content, page.canonical, page.path);
     assert.ok(document.querySelector('main#main-content'), page.path);
     const expectedLanguage = /^\/en(?:\/|$)/.test(page.path) ? 'en' : 'bg';
     assert.equal(document.documentElement.lang, expectedLanguage, page.path);
