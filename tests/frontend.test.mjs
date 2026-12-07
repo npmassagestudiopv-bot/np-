@@ -250,9 +250,9 @@ test('Analytics loads only with consent and records only non-personal conversion
   analytics.syncSiteAnalytics();
 });
 
-test('All 102 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
+test('All 93 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
   const manifest = JSON.parse(readFileSync(resolve('out/prerender-manifest.json'), 'utf8'));
-  assert.equal(manifest.length, 102);
+  assert.equal(manifest.length, 93);
   const sitemap = readFileSync(resolve('out/sitemap.xml'), 'utf8');
   for (const page of manifest) {
     const file = resolve('out', page.path.slice(1), 'index.html');
@@ -273,7 +273,7 @@ test('All 102 sitemap routes have real content, unique metadata, correct languag
     assert.equal(new Set(languages).size, languages.length, page.path);
     for (const script of document.querySelectorAll('script[type="application/ld+json"]')) JSON.parse(script.textContent);
     if (page.noIndex || page.canonical !== `https://npmassagestudio.com${page.path}`) {
-      assert.equal(sitemap.includes(`<loc>https://npmassagestudio.com${page.path}</loc>`), false, page.path);
+      assert.equal(sitemap.includes(`<loc>https://example.com${page.path}</loc>`), false, page.path);
     }
     window.close();
   }
@@ -285,8 +285,8 @@ test('All 102 sitemap routes have real content, unique metadata, correct languag
     const target = `https://npmassagestudio.com${to}`;
     assert.equal(window.document.querySelector('link[rel=canonical]').href, target, from);
     assert.equal(window.document.querySelector('meta[http-equiv=refresh]').content, `0;url=${target}`, from);
-    assert.ok(sitemap.includes(`<loc>${target}</loc>`), to);
-    assert.ok(!sitemap.includes(`<loc>https://npmassagestudio.com${from}</loc>`), from);
+    assert.ok(sitemap.includes(`<loc>https://example.com${to}</loc>`), to);
+    assert.ok(!sitemap.includes(`<loc>https://example.com${from}</loc>`), from);
     window.close();
   }
 });

@@ -28,7 +28,7 @@ export default function GiftVoucherPage() {
     canonical: '/podari-masazh',
     lastModified: '2026-12-07',
     hreflangs: [{ lang: 'bg', url: '/podari-masazh' }, { lang: 'x-default', url: '/podari-masazh' }],
-    og: { title, description, image: 'https://npmassagestudio.com/voucher-assets/voucher-template.jpg' },
+    og: { title, description },
     schemas: [buildWebPageSchema(title, description, '/podari-masazh')],
   });
 

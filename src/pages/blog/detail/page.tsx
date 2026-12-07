@@ -26,12 +26,6 @@ import {
   buildFaqSchema,
 } from '@/lib/seoSchemas';
 
-const OFF_TOPIC_SLUGS = new Set([
-  'digitalen-marketing-np-massage-studio-veliko-tarnovo',
-  'zashto-masazhno-studio-investira-digitalen-marketing-2026',
-  'masazhni-studia-veliko-tarnovo-seo-online-reklama',
-]);
-
 const FAQ_BLOG_DETAIL_BG: Array<{ q: string; a: string }> = [
   { q: 'Колко често публикувате нови статии в блога?', a: 'Публикуваме нови статии редовно, обикновено всяка седмица или две. Следете блога ни за актуална информация за масажна терапия, здраве и уелнес от NP Massage Studio.' },
   { q: 'Мога ли да споделя статии от блога на NP Massage Studio?', a: 'Да, можете свободно да споделяте всички статии в социалните мрежи. Насърчаваме споделянето на полезна информация за ползите от масажа и здравословния начин на живот.' },
@@ -208,7 +202,6 @@ export default function BlogDetailPage() {
         description,
         canonical: isEn ? `/en/blog/${post.slug}` : `/blog/${post.slug}`,
         lastModified: post.published_at,
-        noIndex: OFF_TOPIC_SLUGS.has(post.slug),
         hreflangs: [
           { lang: 'bg', url: `/blog/${post.slug}` },
           { lang: 'en', url: `/en/blog/${post.slug}` },
@@ -218,7 +211,6 @@ export default function BlogDetailPage() {
           title,
           description,
           url: `${baseUrl}${isEn ? '/en' : ''}/blog/${post.slug}`,
-          image: post.image_url || 'https://storage.helloreaddy.io/project_files/ac01bae9-5287-435a-8690-39522f5115fa/a44364ff-b9d6-4117-8394-dcd7f0becbd6_compressed_--.webp',
           type: 'article',
         },
         schemas,

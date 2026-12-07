@@ -121,7 +121,7 @@ export default function VouchersPage() {
   const VOUCHER_FAQ = isEn ? voucherFaqEn : VOUCHER_FAQ_BG;
 
   useSeo(useMemo(() => localizePageSeo({
-    title: 'Подаръчни ваучери за масаж | NP Масажно студио — Велико Търново и Павликени',
+    title: 'Подаръчни ваучери за масаж | NP Масажно студио — Велико Търново',
     description: 'Подарете незабравимо преживяване! Подаръчни ваучери за класически, спортен, антицелулитен масаж, ароматерапия и масаж на гръб в NP Масажно студио. Две локации: Велико Търново и Павликени. Тел: +359 988 926 120.',
     keywords: 'подаръчен ваучер масаж, ваучер за масаж Велико Търново, подарък масаж Търново, ваучер ароматерапия, ваучер спортен масаж, NP Масажно студио ваучери',
     canonical: isEn ? '/en/vouchers' : '/vaucheri',
@@ -134,11 +134,10 @@ export default function VouchersPage() {
     og: {
       title: 'Подаръчни ваучери за масаж | NP Massage Studio',
       description: 'Подарете незабравимо преживяване с ваучер за масаж от NP Massage Studio.',
-      image: VOUCHER_COVER,
     },
     schemas: [
       buildWebPageSchema(
-        'Подаръчни ваучери за масаж | NP Massage Studio',
+        'Подаръчни ваучери за масаж | NP Масажно студио — Велико Търново',
         'Подаръчни ваучери за масаж в NP Massage Studio — Велико Търново и Павликени.',
         '/vaucheri',
         'WebPage'

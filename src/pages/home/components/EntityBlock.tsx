@@ -33,10 +33,9 @@ export default function EntityBlock() {
                 </h2>
               </div>
 
-              <p className="text-sm text-foreground-700 leading-relaxed mb-6" itemScope itemType="https://schema.org/LocalBusiness">
-                <span itemProp="description">{t('entityBlock')}</span>
+              <p className="text-sm text-foreground-700 leading-relaxed mb-6">
+                {t('entityBlock')}
               </p>
-
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-6">
                 <div className="flex items-center gap-3 bg-background-50 rounded-xl px-3 py-2.5 border border-background-200/50">

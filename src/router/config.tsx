@@ -94,6 +94,10 @@ const routes: RouteObject[] = [
   { path: "/en/vouchers", element: <LazyPage><VouchersPage /></LazyPage> },
   { path: "/videos-masazhi", element: <LazyPage><MassageComparisonPage /></LazyPage> },
   { path: "/en/videos-masazhi", element: <LazyPage><MassageComparisonPage /></LazyPage> },
+  ...Object.entries(legacyRedirects).map(([path, target]) => ({
+    path,
+    element: <Navigate to={target} replace />,
+  })),
   ...landingPages.map((lp) => ({
     path: `/${lp.path}`,
     element: (
@@ -101,10 +105,6 @@ const routes: RouteObject[] = [
         <LandingPageComponent title={lp.title} description={lp.description} location={lp.location} service={lp.service} canonicalPath={`/${lp.path}`} />
       </LazyPage>
     ),
-  })),
-  ...Object.entries(legacyRedirects).map(([path, target]) => ({
-    path,
-    element: <Navigate to={target} replace />,
   })),
   { path: "*", element: <LazyPage><NotFound /></LazyPage> },
 ];

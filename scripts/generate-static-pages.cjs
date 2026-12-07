@@ -26,7 +26,14 @@ async function main() {
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   const entries = [...sitemap.matchAll(/<url>\s*([\s\S]*?)<\/url>/g)];
   const pageUrls = entries.map((entry) => entry[1].match(/<loc>(.*?)<\/loc>/)[1]);
-  const base = new URL(pageUrls[0]).origin;
+  // The public sitemap lists paths with a neutral origin. The real origin for
+  // rendered SEO tags comes from each page's own canonical URL.
+  const normalizePath = (value) => value.replace(/\/+$/, '') || '/';
+  const canonicalInfo = (seo) => {
+    const href = new URL(seo.canonical, 'https://localhost').href;
+    const parsed = new URL(href);
+    return { origin: parsed.origin, pathname: parsed.pathname, href: `${parsed.origin}${parsed.pathname}` };
+  };
   // Retain fonts, assets, verification, analytics, favicons and page-independent
   // metadata. Every route gets exactly one set of its own SEO tags.
   const cleanTemplate = template
@@ -41,29 +48,31 @@ async function main() {
     const { renderPage, readPublicPosts } = await server.ssrLoadModule('/scripts/render-pages.tsx');
     const { resolveSeoHead } = await server.ssrLoadModule('/src/lib/seoMetadata.ts');
     const posts = await readPublicPosts();
-    const renderDocument = (html, seo, lang) => cleanTemplate
+    const renderDocument = (html, seo, lang, origin) => cleanTemplate
       .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
-      .replace('</head>', () => `${seoHead(resolveSeoHead(seo, base))}\n</head>`)
+      .replace('</head>', () => `${seoHead(resolveSeoHead(seo, origin))}\n</head>`)
       .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
+    let siteOrigin = '';
     for (const url of pageUrls) {
       const pathname = new URL(url).pathname;
       const { html, seo } = await renderPage(pathname, posts);
       if (!seo.canonical || !html.includes('<h1')) throw new Error(`Invalid public page: ${pathname}`);
-      const canonical = absolute(seo.canonical, base);
-      if (seo.noIndex || canonical !== url) excluded.add(url);
+      const canonical = canonicalInfo(seo);
+      if (!siteOrigin) siteOrigin = canonical.origin;
+      if (seo.noIndex || normalizePath(canonical.pathname) !== normalizePath(pathname)) excluded.add(url);
       const lang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'bg';
-      const document = renderDocument(html, seo, lang);
+      const document = renderDocument(html, seo, lang, canonical.origin);
       const dir = path.join(out, pathname.replace(/^\//, ''));
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), document);
-      results.push({ path: pathname, canonical, noIndex: Boolean(seo.noIndex), bytes: Buffer.byteLength(document) });
+      results.push({ path: pathname, canonical: canonical.href, noIndex: Boolean(seo.noIndex), bytes: Buffer.byteLength(document) });
     }
     const { html, seo } = await renderPage('/404', posts);
-    fs.writeFileSync(path.join(out, '404.html'), renderDocument(html, seo, 'bg'));
-    const canonicalPaths = new Set(results.filter((page) => !page.noIndex && absolute(page.path, base) === page.canonical).map((page) => page.path));
+    fs.writeFileSync(path.join(out, '404.html'), renderDocument(html, seo, 'bg', siteOrigin || 'https://localhost'));
+    const canonicalPaths = new Set(results.filter((page) => !page.noIndex && normalizePath(page.path) === normalizePath(new URL(page.canonical).pathname)).map((page) => page.path));
     for (const [from, to] of Object.entries(legacyRedirects)) {
       if (!canonicalPaths.has(to) || results.some((page) => page.path === from)) throw new Error(`Invalid legacy redirect: ${from} → ${to}`);
-      const target = escape(absolute(to, base));
+      const target = escape(absolute(to, siteOrigin || 'https://localhost'));
       const dir = path.join(out, from.slice(1));
       // The document redirects even on a static host without configurable HTTP redirects.
       fs.mkdirSync(dir, { recursive: true });

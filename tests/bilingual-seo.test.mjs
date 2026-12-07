@@ -88,16 +88,29 @@ test('English page schemas describe English content and use real service URLs', 
   }
 });
 
-test('Both voucher pages share their own cover from the initial HTML', () => {
+const SHARED_OG_IMAGE = 'https://storage.helloreaddy.io/project_files/ac01bae9-5287-435a-8690-39522f5115fa/d18440ff-bd47-4b28-a3cc-8052cb5d4e2f_compressed_np-massage-studio-og-1200x630.webp';
+
+test('Both voucher pages keep their cover in the page and the shared brand image for sharing', () => {
   for (const path of ['/vaucheri', '/en/vouchers']) {
     const { document, canonical } = pages.get(path);
     const cover = document.querySelector('main img').src;
     const url = new URL(cover);
     assert.equal(url.origin, 'https://cdn.jsdelivr.net');
     assert.match(url.pathname, /^\/gh\/npmassagestudiopv-bot\/np-@[a-f0-9]{40}\/public\/voucher-assets\/voucher-cover\.jpg$/);
-    assert.equal(document.querySelector('meta[property="og:image"]').content, cover);
-    assert.equal(document.querySelector('meta[name="twitter:image"]').content, cover);
+    assert.equal(document.querySelector('meta[property="og:image"]').content, SHARED_OG_IMAGE);
+    assert.equal(document.querySelector('meta[name="twitter:image"]').content, SHARED_OG_IMAGE);
     assert.equal(document.querySelector('meta[property="og:url"]').content, canonical);
+  }
+});
+
+test('Every generated page shares the same Open Graph image', () => {
+  for (const page of pages.values()) {
+    const d = page.document;
+    assert.equal(d.querySelectorAll('meta[property="og:image"]').length, 1, page.path);
+    assert.equal(d.querySelector('meta[property="og:image"]').content, SHARED_OG_IMAGE, page.path);
+    assert.equal(d.querySelector('meta[property="og:image:width"]').content, '1200', page.path);
+    assert.equal(d.querySelector('meta[property="og:image:height"]').content, '630', page.path);
+    assert.equal(d.querySelector('meta[name="twitter:image"]').content, SHARED_OG_IMAGE, page.path);
   }
 });
 
