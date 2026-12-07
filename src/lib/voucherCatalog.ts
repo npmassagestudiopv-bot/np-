@@ -75,14 +75,14 @@ export function parseVoucher(value: unknown): VoucherFields {
   const sender = field('sender', 65);
   const recipient = field('recipient', 65);
   const occasion = field('occasion', 60);
-  const message = field('message', 300);
+  const message = field('message', 500);
   const email = field('email', 254).toLowerCase();
   const phone = field('phone', 30);
   if (!Object.hasOwn(VOUCHERS, product) || !Object.hasOwn(LOCATIONS, location)
     || typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > 9) {
     throw new Error('Изберете услуга, локация и количество от 1 до 9.');
   }
-  if (!sender || !recipient) throw new Error('Попълнете имената на подаряващия и получателя.');
+  if (!sender) throw new Error('Попълнете името на подаряващия.');
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(email) || !/^[+\d ().-]{7,30}$/.test(phone) || phone.replace(/\D/g,'').length < 7) {
     throw new Error('Въведете валиден телефон и имейл.');
   }

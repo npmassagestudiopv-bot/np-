@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { euros, parseVoucher, VOUCHERS, type VoucherFields, type VoucherOrder } from '@/lib/voucherCatalog';
 import { downloadVoucher, voucherAction } from '@/lib/voucherOrders';
-import { VoucherForm, VoucherPreview } from '@/pages/gift-voucher/VoucherForm';
+import { VoucherForm } from '@/pages/gift-voucher/VoucherForm';
 import AdminLayout from '../components/AdminLayout';
 
 function status(order: VoucherOrder) {
@@ -101,7 +101,7 @@ export default function AdminVouchersPage() {
           <button key={order.id} type="button" disabled={busy} onClick={() => choose(order)}
             aria-pressed={selected?.id === order.id} className="block w-full rounded-lg border border-background-300 bg-white p-3 text-left">
             <span className="block font-semibold">{order.code} · {euros(order.total_cents)}</span>
-            <span className="block text-sm">{order.recipient} · {VOUCHERS[order.product].name}</span>
+            <span className="block text-sm">{order.recipient || order.sender} · {VOUCHERS[order.product].name}</span>
             <span className="block text-sm">{status(order)}</span>
           </button>
         ))}
@@ -115,9 +115,13 @@ export default function AdminVouchersPage() {
       {selected && (
         <section className="gift-panel mt-5" aria-label="Детайли за ваучера">
           <h2>{selected.code}</h2>
-          <VoucherPreview value={edit ?? selected} />
           <div className="mt-4 mb-4 space-y-1 text-sm">
             <p><strong>{status(selected)}</strong> · {euros(selected.total_cents)}</p>
+            <p>{VOUCHERS[selected.product].name} · {selected.quantity} бр.</p>
+            <p>Подаряващ: {selected.sender}</p>
+            {selected.recipient && <p>Получател: {selected.recipient}</p>}
+            {selected.occasion && <p>{selected.occasion}</p>}
+            {selected.message && <p className="whitespace-pre-wrap">{selected.message}</p>}
             <p>{selected.email} · {selected.phone}</p>
             {selected.sent_at && <p>Изпратен на {new Date(selected.sent_at).toLocaleString('bg-BG', { timeZone: 'Europe/Sofia' })}</p>}
             {!selected.notice_sent_at && <p>Известието до студиото чака потвърждение.</p>}
@@ -133,7 +137,7 @@ export default function AdminVouchersPage() {
           ) : (
             <div className="flex flex-wrap gap-3">
               {!selected.paid_at && <button type="button" disabled={busy} onClick={() => setEdit(selected)} className="rounded-lg border border-background-300 px-3 py-2">Редактирай</button>}
-              <button type="button" disabled={busy} onClick={() => void act('preview')} className="rounded-lg border border-background-300 px-3 py-2">Преглед на PDF</button>
+              <button type="button" disabled={busy} onClick={() => void act('preview')} className="rounded-lg border border-background-300 px-3 py-2">Изтегли PDF за преглед</button>
               {!selected.sent_at && <button type="button" disabled={busy} onClick={() => void act('send', { confirmPaid: true })} className="gift-button">
                 {busy ? 'Обработка…' : selected.paid_at ? 'Повтори изпращането' : 'Платено — изпрати ваучера'}
               </button>}

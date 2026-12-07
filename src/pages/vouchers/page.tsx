@@ -1,6 +1,8 @@
 import { voucherFaqEn } from '@/mocks/englishFaqs';
 import { localizePageSeo } from '@/lib/localizedSeo';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
+import { parseVoucher, VOUCHERS, type VoucherProduct } from '@/lib/voucherCatalog';
+import { voucherAction } from '@/lib/voucherOrders';
 import { trackVoucherLead } from '@/lib/metaPixel';
 import { trackVoucherRequest } from '@/lib/siteAnalytics';
 import Navbar from '@/components/feature/Navbar';
@@ -83,7 +85,7 @@ const VOUCHER_OPTIONS = [
     color: 'secondary',
     popular: false,
   },
-];
+] as const;
 
 const VOUCHER_FAQ_BG = [
   { q: 'Как работят подаръчните ваучери?', a: 'Попълвате формата с избраната услуга и данните на получателя. Свързваме се с вас за потвърждение и изпращане на ваучера.' },
@@ -109,7 +111,9 @@ function voucherProductSchemas(isEn: boolean) {
 
 export default function VouchersPage() {
   const { handleNav, isEn } = useLocalizedNav();
-  const [selectedVoucher, setSelectedVoucher] = useState<string | null>(null);
+  const [selectedVoucher, setSelectedVoucher] = useState<VoucherProduct | null>(null);
+  const pendingRequest = useRef<{ id: string; key: string } | null>(null);
+  const submitting = useRef(false);
   const [formStatus, setFormStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   const VOUCHER_FAQ = isEn ? voucherFaqEn : VOUCHER_FAQ_BG;
@@ -148,38 +152,32 @@ export default function VouchersPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!selectedVoucher) return;
-
+    if (!selectedVoucher || submitting.current) return;
+    submitting.current = true;
     setFormStatus('sending');
 
-    const form = e.currentTarget;
-    const data = new URLSearchParams();
-    new FormData(form).forEach((value, key) => {
-      data.append(key, value.toString());
-    });
-    const voucher = VOUCHER_OPTIONS.find((v) => v.id === selectedVoucher);
-    if (voucher) {
-      data.append('voucher_name', voucher.name);
-      data.append('voucher_price', voucher.price);
-    }
-
     try {
-      const res = await fetch('https://readdy.ai/api/form/d8g1np0bnl4r5i43cmqg', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: data.toString(),
+      const form = new FormData(e.currentTarget);
+      const data = parseVoucher({
+        product: selectedVoucher, quantity: 1,
+        sender: form.get('sender_name'), recipient: form.get('recipient_name'),
+        email: form.get('email'), phone: form.get('sender_phone'), location: form.get('location'),
+        occasion: form.get('occasion'), message: form.get('personal_message'),
       });
-      if (res.ok) {
-        trackVoucherRequest('catalog');
-        if (voucher) trackVoucherLead(crypto.randomUUID(), Number.parseFloat(voucher.price));
-        setFormStatus('success');
-        form.reset();
-        setSelectedVoucher(null);
-      } else {
-        setFormStatus('error');
-      }
+      const key = JSON.stringify(data);
+      if (pendingRequest.current?.key !== key) pendingRequest.current = { id: crypto.randomUUID(), key };
+      const { code } = await voucherAction<{ code: string }>('submit', {
+        id: pendingRequest.current.id, data, website: form.get('website'),
+      });
+      pendingRequest.current = null;
+      setFormStatus('success');
+      setSelectedVoucher(null);
+      trackVoucherRequest('catalog');
+      trackVoucherLead(code, VOUCHERS[data.product].cents / 100);
     } catch {
       setFormStatus('error');
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -333,8 +331,8 @@ function VoucherSelector({
   onSelect,
   isEn,
 }: {
-  selected: string | null;
-  onSelect: (id: string) => void;
+  selected: VoucherProduct | null;
+  onSelect: (id: VoucherProduct) => void;
   isEn: boolean;
 }) {
   const { ref, isVisible } = useScrollReveal({ threshold: 0.1 });
@@ -452,8 +450,8 @@ const OrderForm = ({
           </h3>
           <p className="text-sm text-foreground-600 mb-5 max-w-md mx-auto">
             {isEn
-              ? 'We will contact you within a few hours to confirm and send the voucher.'
-              : 'Ще се свържем с вас в рамките на часове за потвърждение и изпращане на ваучера.'}
+              ? 'We will contact you about payment and email the PDF once payment is confirmed.'
+              : 'Ще се свържем с вас за плащането. След потвърждение ще изпратим PDF ваучера на вашия имейл.'}
           </p>
           <button
             onClick={onStatusReset}
@@ -464,11 +462,13 @@ const OrderForm = ({
         </div>
       ) : (
         <form
-          data-readdy-form
           id="voucher-request-form"
           onSubmit={onSubmit}
           className="bg-background-100 rounded-2xl p-6 md:p-8 border border-background-200/70 space-y-5"
         >
+          <div className="sr-only" aria-hidden="true">
+            <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+          </div>
           {!selectedVoucher && (
             <p className="text-sm text-amber-600 bg-amber-50 border border-amber-200/60 rounded-xl px-4 py-3 flex items-center gap-2">
               <i className="ri-information-line" />
@@ -484,6 +484,7 @@ const OrderForm = ({
               <input
                 type="text"
                 name="sender_name"
+                maxLength={65}
                 required
                 placeholder={isEn ? 'Ivan Petrov' : 'Иван Петров'}
                 className="w-full px-4 py-3 text-sm bg-background-50 border border-background-200 rounded-xl focus:outline-none focus:border-primary-400 focus:ring-1 focus:ring-primary-300/40 transition-all placeholder:text-foreground-300"
@@ -496,6 +497,7 @@ const OrderForm = ({
               <input
                 type="tel"
                 name="sender_phone"
+                maxLength={30}
                 required
                 placeholder="+359 8XX XXX XXX"
                 className="w-full px-4 py-3 text-sm bg-background-50 border border-background-200 rounded-xl focus:outline-none focus:border-primary-400 focus:ring-1 focus:ring-primary-300/40 transition-all placeholder:text-foreground-300"
@@ -510,6 +512,7 @@ const OrderForm = ({
             <input
               type="email"
               name="email"
+              maxLength={254}
               required
               placeholder={isEn ? 'your@email.com' : 'вашият@имейл.com'}
               className="w-full px-4 py-3 text-sm bg-background-50 border border-background-200 rounded-xl focus:outline-none focus:border-primary-400 focus:ring-1 focus:ring-primary-300/40 transition-all placeholder:text-foreground-300"
@@ -523,6 +526,7 @@ const OrderForm = ({
             <input
               type="text"
               name="recipient_name"
+              maxLength={65}
               placeholder={isEn ? 'Maria Ivanova' : 'Мария Иванова'}
               className="w-full px-4 py-3 text-sm bg-background-50 border border-background-200 rounded-xl focus:outline-none focus:border-primary-400 focus:ring-1 focus:ring-primary-300/40 transition-all placeholder:text-foreground-300"
             />
@@ -540,6 +544,15 @@ const OrderForm = ({
               <option value="vt">{isEn ? 'Veliko Tarnovo' : 'Велико Търново'}</option>
               <option value="pavlikeni">{isEn ? 'Pavlikeni' : 'Павликени'}</option>
             </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-foreground-700 mb-1.5" htmlFor="voucher-occasion">
+              {isEn ? 'Occasion (optional)' : 'Повод (незадължително)'}
+            </label>
+            <input id="voucher-occasion" name="occasion" maxLength={60}
+              className="w-full px-4 py-3 bg-background-50 border border-background-200 rounded-xl"
+              placeholder={isEn ? 'Happy birthday!' : 'Честит рожден ден!'} />
           </div>
 
           <div>

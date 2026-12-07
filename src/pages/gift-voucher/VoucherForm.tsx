@@ -47,7 +47,7 @@ export function VoucherForm({ value, onChange, disabled = false }: {
         </label>
         <label>
           За
-          <input required maxLength={65} value={value.recipient} onChange={(event) => change('recipient', event.target.value)} />
+          <input maxLength={65} value={value.recipient} onChange={(event) => change('recipient', event.target.value)} />
         </label>
       </div>
       <label>
@@ -56,7 +56,7 @@ export function VoucherForm({ value, onChange, disabled = false }: {
       </label>
       <label>
         Лично послание <span className="gift-optional">по желание</span>
-        <textarea placeholder="Заслужаваш малко време за себе си." rows={3} maxLength={300} value={value.message} onChange={(event) => change('message', event.target.value)} />
+        <textarea placeholder="Заслужаваш малко време за себе си." rows={3} maxLength={500} value={value.message} onChange={(event) => change('message', event.target.value)} />
       </label>
       <label>
         Студио
