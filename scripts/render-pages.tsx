@@ -43,11 +43,11 @@ export async function renderPage(path: string, posts: PublicBlogPost[]) {
     </I18nextProvider>
   );
   const html = await new Promise<string>((resolve, reject) => {
-    const stream = new PassThrough();
+    const stream = new PassThrough().setEncoding('utf8');
     let html = '';
     let timeout: ReturnType<typeof setTimeout>;
     const fail = (error: Error) => { clearTimeout(timeout); reject(error); };
-    stream.on('data', (chunk) => { html += chunk.toString(); });
+    stream.on('data', (chunk) => { html += chunk; });
     stream.on('end', () => { clearTimeout(timeout); resolve(html); });
     stream.on('error', fail);
     const render = renderToPipeableStream(tree, {
