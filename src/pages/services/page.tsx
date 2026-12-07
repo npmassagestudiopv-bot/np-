@@ -55,11 +55,11 @@ const HOWTO_CHOOSE = buildHowToSchema(
 );
 
 const PRODUCT_SCHEMAS = [
-  buildProductSchema('Класически масаж', 'Традиционна техника за релаксиране на мускулите в NP Massage Studio.', '25', 'EUR', undefined, 'klassicheski-masazh'),
+  buildProductSchema('Класически масаж', 'Традиционна техника за релаксиране на мускулите в NP Massage Studio.', '25', 'EUR', undefined, 'klasicheski-masazh'),
   buildProductSchema('Спортен масаж', 'Целенасочена терапия за спортисти в NP Massage Studio.', '25', 'EUR', undefined, 'sporten-masazh'),
   buildProductSchema('Антицелулитен масаж', 'Ефективна процедура за гладка кожа в NP Massage Studio.', '20', 'EUR', undefined, 'anticeluliten-masazh'),
   buildProductSchema('Ароматерапия', 'Съчетание на масаж и етерични масла в NP Massage Studio.', '30', 'EUR', undefined, 'aromaterapiya'),
-  buildProductSchema('Масаж на гръб', 'Целенасочена терапия за гръб в NP Massage Studio.', '15', 'EUR', undefined, 'masazh-grab'),
+  buildProductSchema('Масаж на гръб', 'Целенасочена терапия за гръб в NP Massage Studio.', '15', 'EUR', undefined, 'masazh-na-grab'),
 ];
 
 export default function ServicesPage() {
