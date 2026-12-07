@@ -3,6 +3,7 @@ import { localizePageSeo } from '@/lib/localizedSeo';
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { trackVoucherLead } from '@/lib/metaPixel';
+import { trackVoucherRequest } from '@/lib/siteAnalytics';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -170,6 +171,7 @@ export default function VouchersPage() {
         body: data.toString(),
       });
       if (res.ok) {
+        trackVoucherRequest('catalog');
         if (voucher) trackVoucherLead(crypto.randomUUID(), Number.parseFloat(voucher.price));
         setFormStatus('success');
         form.reset();

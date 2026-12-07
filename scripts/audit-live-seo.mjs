@@ -7,7 +7,13 @@ const missingPath = '/__seo_audit_missing_page__';
 const agents = {
   browser: 'Mozilla/5.0 NP-Massage-SEO-Audit/1.0',
   googlebot: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+  meta: 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
 };
+const localLaunchPaths = [
+  '/', '/uslugi', '/masazhi-veliko-tarnovo', '/sporten-masazh-veliko-tarnovo',
+  '/anticeluliten-masazh-veliko-tarnovo', '/masazh-grab-veliko-tarnovo',
+  '/rezervaciya', '/vaucheri', '/podari-masazh',
+];
 
 function sitemapPages() {
   const dom = new JSDOM(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8'), { contentType: 'application/xml' });
@@ -29,9 +35,12 @@ function options(args, pages) {
   const firstArticle = [...pages.keys()].find((path) => path.startsWith('/blog/'));
   if (firstArticle && pages.has(`/en${firstArticle}`)) paths.push(firstArticle, `/en${firstArticle}`);
   let json = false;
+  let includeMeta = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--base-url' && args[i + 1]) baseUrl = args[++i];
     else if (args[i] === '--paths' && args[i + 1]) paths = args[++i].split(',');
+    else if (args[i] === '--launch') { paths = localLaunchPaths; includeMeta = true; }
+    else if (args[i] === '--meta') includeMeta = true;
     else if (args[i] === '--json') json = true;
     else throw new Error(`Unknown argument: ${args[i]}`);
   }
@@ -41,7 +50,7 @@ function options(args, pages) {
   }
   paths = [...new Set(paths)];
   if (!paths.length || paths.some((path) => !pages.has(path))) throw new Error('--paths must contain existing paths from public/sitemap.xml.');
-  return { baseUrl: url.origin, paths: [...paths, missingPath], json };
+  return { baseUrl: url.origin, paths: [...paths, missingPath], json, includeMeta };
 }
 
 async function checkPage(baseUrl, path, agent, expected) {
@@ -79,6 +88,13 @@ async function checkPage(baseUrl, path, agent, expected) {
         const matches = alternates.filter((link) => link.getAttribute('hreflang') === alternate.lang);
         if (matches.length !== 1 || matches[0].getAttribute('href') !== alternate.href) result.errors.push(`Wrong or missing ${alternate.lang} hreflang: ${alternate.href}`);
       }
+      if (agent === 'meta') {
+        const og = (property) => document.querySelector(`meta[property="og:${property}"]`)?.content.trim();
+        if (!og('title') || !og('description') || !/^https:\/\//.test(og('image') || '')) {
+          result.errors.push('Expected an Open Graph title, description and HTTPS image.');
+        }
+        if (og('url') !== expected.canonical) result.errors.push(`Wrong or missing Open Graph URL: ${expected.canonical}`);
+      }
     }
   } catch (error) {
     result.errors.push(`GET failed: ${error.message}`);
@@ -91,7 +107,12 @@ async function checkPage(baseUrl, path, agent, expected) {
 async function main() {
   const pages = sitemapPages();
   const config = options(process.argv.slice(2), pages);
-  const jobs = config.paths.flatMap((path) => Object.keys(agents).map((agent) => ({ path, agent })));
+  const jobs = config.paths.flatMap((path) => {
+    const profiles = config.includeMeta && ['/vaucheri', '/podari-masazh', '/en/vouchers'].includes(path)
+      ? ['browser', 'googlebot', 'meta']
+      : ['browser', 'googlebot'];
+    return profiles.map((agent) => ({ path, agent }));
+  });
   const results = Array(jobs.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, async () => {
@@ -106,7 +127,7 @@ async function main() {
   if (config.json) console.log(JSON.stringify(report, null, 2));
   else {
     console.log(`Read-only SEO audit: ${config.baseUrl}`);
-    console.log('Browser and Googlebot User-Agent; GET only, no JavaScript, forms or database writes.');
+    console.log(`Browser and Googlebot User-Agent${config.includeMeta ? ', plus Meta for selected voucher pages' : ''}. GET only, no JavaScript, forms or database writes.`);
     for (const result of results) {
       console.log(`${result.errors.length ? 'FAIL' : 'PASS'} [${result.agent}] ${result.path} — HTTP ${result.status ?? 'error'} — ${result.title}`);
       for (const error of result.errors) console.log(`  ${error}`);

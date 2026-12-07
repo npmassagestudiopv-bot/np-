@@ -224,6 +224,7 @@ function LocationCard({ title, address, desc, features, mapSrc, mapTitle, direct
         {directionsUrl && (
           <a
             href={directionsUrl}
+            data-contact-action="directions"
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 transition-colors duration-300 cursor-pointer"

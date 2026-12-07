@@ -200,6 +200,39 @@ test('Booking keeps payload/409/success flows and never offers unchecked slots',
   assert.equal(slot('09:00').disabled, false);
 });
 
+test('Tarnovo links preselect a supported service and studio', async () => {
+  await mount(element(BookingForm), '/rezervaciya?location=vt&service=sport');
+  assert.equal(buttonContaining('Спортен').getAttribute('aria-pressed'), 'true');
+  assert.equal(buttonContaining('Велико Търново').getAttribute('aria-pressed'), 'true');
+  assert.equal(document.getElementById('booking-date').value, '');
+  await mount(element(BookingForm), '/rezervaciya?location=unknown&service=unknown');
+  assert.equal(document.querySelectorAll('#booking-form button[aria-pressed="true"]').length, 0);
+});
+
+test('Analytics loads only with consent and records only non-personal conversion fields', async () => {
+  const analytics = await server.ssrLoadModule('/src/lib/siteAnalytics.ts');
+  const consent = (allowed) => window.localStorage.setItem('np_cookie_consent', JSON.stringify({ accepted: true, analytics: allowed }));
+  const script = () => document.querySelector('script[src*="googletagmanager.com/gtag/js"]');
+  const events = () => (window.dataLayer ?? []).map(args => Array.from(args)).filter(args => args[0] === 'event');
+  consent(false);
+  analytics.trackBookingRequest('sport', 'vt');
+  assert.equal(script(), null);
+  consent(true);
+  analytics.trackBookingRequest('sport', 'vt');
+  assert.ok(script());
+  assert.deepEqual(events(), [['event', 'generate_lead', { lead_type: 'appointment', service_id: 'sport', studio: 'vt', send_to: 'G-N0BB4QEHYQ' }]]);
+  consent(false);
+  analytics.trackVoucherRequest('catalog');
+  assert.equal(events().length, 1);
+  consent(true);
+  window.history.replaceState(null, '', '/admin');
+  analytics.trackContactClick('call_click');
+  assert.equal(events().length, 1);
+  window.history.replaceState(null, '', '/');
+  consent(false);
+  analytics.syncSiteAnalytics();
+});
+
 test('All 103 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
   const manifest = JSON.parse(readFileSync(resolve('out/prerender-manifest.json'), 'utf8'));
   assert.equal(manifest.length, 103);

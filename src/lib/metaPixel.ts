@@ -1,7 +1,6 @@
+import { hasCookieConsent } from './cookieConsent';
+
 const PIXEL_ID = '1403739435171171';
-const consentStorageKey = 'np_cookie_consent';
-export const consentChangeEvent = 'np-cookie-consent-change';
-export const consentSettingsEvent = 'np-open-cookie-settings';
 const hostedHosts = new Set(['npmassagestudio.com', 'www.npmassagestudio.com']);
 
 type Pixel = ((...args: unknown[]) => void) & {
@@ -18,19 +17,10 @@ let consentGranted = false;
 let lastNavigation: string | null = null;
 const sentLeads = new Set<string>();
 
-function hasMarketingConsent() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(consentStorageKey) ?? 'null');
-    return saved?.accepted === true && saved?.marketing === true;
-  } catch {
-    return false;
-  }
-}
-
 function getPixel() {
   if (typeof window === 'undefined' || !hostedHosts.has(window.location.hostname)) return;
   const target = window as PixelWindow;
-  if (!hasMarketingConsent()) {
+  if (!hasCookieConsent('marketing')) {
     if (consentGranted) target.fbq?.('consent', 'revoke');
     consentGranted = false;
     return;

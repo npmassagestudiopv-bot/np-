@@ -1,4 +1,4 @@
-import { consentSettingsEvent } from '@/lib/metaPixel';
+import { consentSettingsEvent } from '@/lib/cookieConsent';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import Navbar from '@/components/feature/Navbar';

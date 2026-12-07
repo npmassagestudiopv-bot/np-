@@ -5,16 +5,20 @@ const PHONE = '+359988926120';
 const EMAIL = 'npmassagestudiopv@gmail.com';
 const LOGO = 'https://storage.helloreaddy.io/project_files/ac01bae9-5287-435a-8690-39522f5115fa/a44364ff-b9d6-4117-8394-dcd7f0becbd6_compressed_--.webp';
 
-const SAME_AS = [
+const BRAND_PROFILES = [
   'https://www.facebook.com/profile.php?id=61569758628011',
   'https://www.instagram.com/np_massage_studio/',
   'https://www.tiktok.com/@npmassagestudio',
-  'https://www.zlatnafirma.eu/company/np-massage-studio-masazhno-studio-veliko-trnovo-1214442',
-  'https://www.orlizdrave.eu/profile-32280-np-massage-studio',
-  'https://www.google.com/maps/place/NP+Massage+Studio+%7C+%D0%9C%D0%B0%D1%81%D0%B0%D0%B6%D0%BD%D0%BE+%D1%81%D1%82%D1%83%D0%B4%D0%B8%D0%BE+%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE+%D0%A2%D1%8A%D1%80%D0%BD%D0%BE%D0%B2%D0%BE/@43.080935,25.6127656,17z',
 ];
 
-const VT_MAP = 'https://www.google.com/maps/place/NP+Massage+Studio+%7C+%D0%9C%D0%B0%D1%81%D0%B0%D0%B6%D0%BD%D0%BE+%D1%81%D1%82%D1%83%D0%B4%D0%B8%D0%BE+%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE+%D0%A2%D1%8A%D1%80%D0%BD%D0%BE%D0%B2%D0%BE/@43.080935,25.6127656,17z';
+export const VT_MAP = 'https://www.google.com/maps/place/NP+Massage+Studio+%7C+%D0%9C%D0%B0%D1%81%D0%B0%D0%B6%D0%BD%D0%BE+%D1%81%D1%82%D1%83%D0%B4%D0%B8%D0%BE+%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE+%D0%A2%D1%8A%D1%80%D0%BD%D0%BE%D0%B2%D0%BE/@43.080935,25.6127656,17z';
+const VT_PROFILES = [
+  VT_MAP,
+  'https://www.oink.bg/biz/np_massage_studio',
+  'https://www.zlatnafirma.eu/company/np-massage-studio-masazhno-studio-veliko-trnovo-1214442',
+  'https://www.orlizdrave.eu/profile-32280-np-massage-studio',
+];
+
 const PV_MAP = 'https://www.google.com/maps/dir/NP+Massage+Studio+Pavlikeni,+%D0%A6%D0%B5%D0%BD%D1%82%D1%8A%D1%80,+%D1%83%D0%BB.+%D0%90%D1%82%D0%B0%D0%BD%D0%B0%D1%81+%D0%94%D0%BE%D0%BD%D1%87%D0%B5%D0%B2+10,+5200+%D0%9F%D0%B0%D0%B2%D0%BB%D0%B8%D0%BA%D0%B5%D0%BD%D0%B8/@43.2363828,25.2975614,15z';
 
 const OPENING_HOURS = [
@@ -123,7 +127,7 @@ export function buildLocalBusinessVtSchema() {
   return {
     type: 'LocalBusiness',
     data: {
-      '@type': ['LocalBusiness', 'MassageTherapy', 'HealthAndBeautyBusiness'],
+      '@type': 'HealthAndBeautyBusiness',
       '@id': `${baseUrl}/#business-veliko-tarnovo`,
       name: 'NP Massage Studio Велико Търново',
       alternateName: ['NP Massage Studio', 'NP Massage', 'NP Масаж'],
@@ -159,7 +163,7 @@ export function buildLocalBusinessVtSchema() {
       ],
       openingHoursSpecification: OPENING_HOURS,
       hasMap: VT_MAP,
-      sameAs: SAME_AS,
+      sameAs: VT_PROFILES,
       hasOfferCatalog: OFFER_CATALOG,
     },
   };
@@ -170,7 +174,7 @@ export function buildLocalBusinessPvSchema() {
   return {
     type: 'LocalBusiness',
     data: {
-      '@type': ['LocalBusiness', 'MassageTherapy', 'HealthAndBeautyBusiness'],
+      '@type': 'HealthAndBeautyBusiness',
       '@id': `${baseUrl}/#business-pavlikeni`,
       name: 'NP Massage Studio Павликени',
       alternateName: ['NP Massage Studio', 'NP Massage', 'NP Масаж'],
@@ -204,7 +208,6 @@ export function buildLocalBusinessPvSchema() {
       ],
       openingHoursSpecification: OPENING_HOURS,
       hasMap: PV_MAP,
-      sameAs: SAME_AS,
       hasOfferCatalog: OFFER_CATALOG,
     },
   };
@@ -233,7 +236,7 @@ export function buildOrganizationSchema() {
         addressLocality: 'Велико Търново',
         addressCountry: 'BG',
       },
-      sameAs: SAME_AS,
+      sameAs: BRAND_PROFILES,
     },
   };
 }
@@ -522,7 +525,6 @@ export function buildPersonSchema() {
       worksFor: {
         '@id': `${baseUrl}/#business-veliko-tarnovo`,
       },
-      sameAs: SAME_AS,
     },
   };
 }
