@@ -200,9 +200,9 @@ test('Booking keeps payload/409/success flows and never offers unchecked slots',
   assert.equal(slot('09:00').disabled, false);
 });
 
-test('All 103 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
+test('All 104 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
   const manifest = JSON.parse(readFileSync(resolve('out/prerender-manifest.json'), 'utf8'));
-  assert.equal(manifest.length, 103);
+  assert.equal(manifest.length, 104);
   const sitemap = readFileSync(resolve('out/sitemap.xml'), 'utf8');
   for (const page of manifest) {
     const file = resolve('out', page.path.slice(1), 'index.html');

@@ -12,6 +12,7 @@ const AdminBlogPage = lazy(() => import("@/pages/admin/blog/page"));
 const AdminBlogNewPage = lazy(() => import("@/pages/admin/blog/new/page"));
 const AdminBlogEditPage = lazy(() => import("@/pages/admin/blog/edit/page"));
 const AdminMessagesPage = lazy(() => import("@/pages/admin/messages/page"));
+const AdminVouchersPage = lazy(() => import("@/pages/admin/vouchers/page"));
 const AdminHistoryPage = lazy(() => import("@/pages/admin/history/page"));
 
 const Home = lazy(() => import("@/pages/home/page"));
@@ -28,6 +29,7 @@ const PrivacyPolicyPage = lazy(() => import("@/pages/privacy/page"));
 const TermsPage = lazy(() => import("@/pages/terms/page"));
 const CookiePolicyPage = lazy(() => import("@/pages/cookies/page"));
 const EntityPage = lazy(() => import("@/pages/entity/page"));
+const GiftVoucherPage = lazy(() => import("@/pages/gift-voucher/page"));
 const VouchersPage = lazy(() => import("@/pages/vouchers/page"));
 const MassageComparisonPage = lazy(() => import("@/pages/massage-comparison/page"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -59,6 +61,8 @@ const routes: RouteObject[] = [
   { path: "/admin/messages", element: <LazyPage><AuthGuard><AdminMessagesPage /></AuthGuard></LazyPage> },
   { path: "/admin/history", element: <LazyPage><AuthGuard><AdminHistoryPage /></AuthGuard></LazyPage> },
 
+  { path: "/admin/vouchers", element: <LazyPage><AuthGuard><AdminVouchersPage /></AuthGuard></LazyPage> },
+
   // Public routes
   { path: "/", element: <LazyPage><Home /></LazyPage> },
   { path: "/en", element: <LazyPage><Home /></LazyPage> },
@@ -89,6 +93,7 @@ const routes: RouteObject[] = [
   { path: "/en/cookies", element: <LazyPage><CookiePolicyPage /></LazyPage> },
   { path: "/za-np-massage-studio", element: <LazyPage><EntityPage /></LazyPage> },
   { path: "/en/about-np-massage-studio", element: <LazyPage><EntityPage /></LazyPage> },
+  { path: "/podari-masazh", element: <LazyPage><GiftVoucherPage /></LazyPage> },
   { path: "/vaucheri", element: <LazyPage><VouchersPage /></LazyPage> },
   { path: "/en/vouchers", element: <LazyPage><VouchersPage /></LazyPage> },
   { path: "/videos-masazhi", element: <LazyPage><MassageComparisonPage /></LazyPage> },

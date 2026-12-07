@@ -8,6 +8,7 @@ const pageTitles: Record<string, string> = {
   '/admin/blog': 'Блог',
   '/admin/messages': 'Съобщения',
   '/admin/history': 'История',
+  '/admin/vouchers': 'Ваучери',
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

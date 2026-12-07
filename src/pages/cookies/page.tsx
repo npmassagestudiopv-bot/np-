@@ -1,3 +1,4 @@
+import { consentSettingsEvent } from '@/lib/metaPixel';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import Navbar from '@/components/feature/Navbar';
@@ -50,12 +51,12 @@ export default function CookiePolicyPage() {
         <h2 className="font-heading text-lg font-semibold text-foreground-950 mb-2">2. Types of Cookies We Use</h2>
         <p><strong>Necessary cookies:</strong> Essential for the website to function. These cannot be disabled. They enable core features like navigation, form submission, and cookie consent management.</p>
         <p className="mt-2"><strong>Analytics cookies:</strong> Help us understand how visitors interact with our website by collecting anonymous information. We use this data to improve our services.</p>
-        <p className="mt-2"><strong>Marketing cookies:</strong> Used to track visitors across websites for displaying relevant advertisements. Currently not actively used.</p>
+        <p className="mt-2"><strong>Marketing cookies:</strong> Used to track visitors across websites for displaying relevant advertisements. If you accept marketing cookies, Meta Pixel measures visits and completed voucher requests.</p>
         <p className="mt-2"><strong>Preference cookies:</strong> Remember your settings and choices (like language preference) to provide a personalized experience.</p>
       </section>
       <section>
         <h2 className="font-heading text-lg font-semibold text-foreground-950 mb-2">3. How to Manage Cookies</h2>
-        <p>You can manage your cookie preferences through our cookie banner when you first visit the site. You can also control cookies through your browser settings. Most browsers allow you to refuse or delete cookies.</p>
+        <p><button className="underline" type="button" onClick={() => window.dispatchEvent(new Event(consentSettingsEvent))}>Change cookie preferences</button> at any time. You can also control cookies through your browser settings.</p>
       </section>
       <section>
         <h2 className="font-heading text-lg font-semibold text-foreground-950 mb-2">4. Cookie Storage</h2>
@@ -76,12 +77,12 @@ export default function CookiePolicyPage() {
         <h2 className="font-heading text-lg font-semibold text-foreground-950 mb-2">2. Видове бисквитки, които използваме</h2>
         <p><strong>Необходими бисквитки:</strong> Задължителни за работата на сайта. Не могат да се изключат. Осигуряват основни функции като навигация, изпращане на форми и управление на съгласието.</p>
         <p className="mt-2"><strong>Аналитични бисквитки:</strong> Помагат ни да разберем как посетителите взаимодействат с сайта, като събират анонимна информация. Използваме данните за подобряване на услугите.</p>
-        <p className="mt-2"><strong>Маркетингови бисквитки:</strong> Използват се за проследяване на посетители между сайтове за показване на релевантни реклами. В момента не се използват активно.</p>
+        <p className="mt-2"><strong>Маркетингови бисквитки:</strong> Използват се за проследяване на посетители между сайтове за показване на релевантни реклами. При съгласие за маркетинг Meta Pixel отчита посещенията и успешно изпратените заявки за ваучери.</p>
         <p className="mt-2"><strong>Предпочитания бисквитки:</strong> Запомнят вашите настройки и избори (като език) за персонализирано изживяване.</p>
       </section>
       <section>
         <h2 className="font-heading text-lg font-semibold text-foreground-950 mb-2">3. Как да управлявате бисквитки</h2>
-        <p>Можете да управлявате предпочитанията си чрез банера за бисквитки при първото посещение. Можете също да контролирате бисквитките чрез настройките на браузъра. Повечето браузъри позволяват отказ или изтриване на бисквитки.</p>
+        <p><button className="underline" type="button" onClick={() => window.dispatchEvent(new Event(consentSettingsEvent))}>Променете настройките за бисквитки</button> по всяко време. Можете да управлявате бисквитките и през браузъра.</p>
       </section>
       <section>
         <h2 className="font-heading text-lg font-semibold text-foreground-950 mb-2">4. Съхранение на бисквитки</h2>
