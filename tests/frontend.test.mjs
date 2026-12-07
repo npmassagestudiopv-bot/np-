@@ -233,9 +233,9 @@ test('Analytics loads only with consent and records only non-personal conversion
   analytics.syncSiteAnalytics();
 });
 
-test('All 103 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
+test('All 102 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
   const manifest = JSON.parse(readFileSync(resolve('out/prerender-manifest.json'), 'utf8'));
-  assert.equal(manifest.length, 103);
+  assert.equal(manifest.length, 102);
   const sitemap = readFileSync(resolve('out/sitemap.xml'), 'utf8');
   for (const page of manifest) {
     const file = resolve('out', page.path.slice(1), 'index.html');

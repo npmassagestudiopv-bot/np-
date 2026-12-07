@@ -30,7 +30,6 @@ const PrivacyPolicyPage = lazy(() => import("@/pages/privacy/page"));
 const TermsPage = lazy(() => import("@/pages/terms/page"));
 const CookiePolicyPage = lazy(() => import("@/pages/cookies/page"));
 const EntityPage = lazy(() => import("@/pages/entity/page"));
-const GiftVoucherPage = lazy(() => import("@/pages/gift-voucher/page"));
 const VouchersPage = lazy(() => import("@/pages/vouchers/page"));
 const MassageComparisonPage = lazy(() => import("@/pages/massage-comparison/page"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -94,7 +93,6 @@ const routes: RouteObject[] = [
   { path: "/en/cookies", element: <LazyPage><CookiePolicyPage /></LazyPage> },
   { path: "/za-np-massage-studio", element: <LazyPage><EntityPage /></LazyPage> },
   { path: "/en/about-np-massage-studio", element: <LazyPage><EntityPage /></LazyPage> },
-  { path: "/podari-masazh", element: <LazyPage><GiftVoucherPage /></LazyPage> },
   { path: "/vaucheri", element: <LazyPage><VouchersPage /></LazyPage> },
   { path: "/en/vouchers", element: <LazyPage><VouchersPage /></LazyPage> },
   { path: "/videos-masazhi", element: <LazyPage><MassageComparisonPage /></LazyPage> },

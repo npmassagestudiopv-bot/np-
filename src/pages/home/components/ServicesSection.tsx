@@ -45,7 +45,7 @@ export default function ServicesSection() {
           {!isEn && (
             <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
               <Link to="/masazhi-veliko-tarnovo" className="text-link">Цени за масаж във Велико Търново</Link>
-              <Link to="/podari-masazh" className="text-link">Персонализиран ваучер за масаж</Link>
+              <Link to="/vaucheri" className="text-link">Подаръчен ваучер за масаж</Link>
             </div>
           )}
         </div>

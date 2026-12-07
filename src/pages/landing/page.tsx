@@ -370,7 +370,7 @@ function StudioPriceList({ location }: { location: string }) {
       {isTarnovo && (
         <div className="flex flex-wrap gap-4 mt-4 items-center">
           <Link to={tarnovoBookingPath()} className="button-primary">Запази час във Велико Търново</Link>
-          <Link to="/podari-masazh" className="text-link">Подари ваучер за масаж</Link>
+          <Link to="/vaucheri" className="text-link">Подари ваучер за масаж</Link>
         </div>
       )}
     </section>

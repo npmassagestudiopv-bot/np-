@@ -12,7 +12,7 @@ const agents = {
 const localLaunchPaths = [
   '/', '/uslugi', '/masazhi-veliko-tarnovo', '/sporten-masazh-veliko-tarnovo',
   '/anticeluliten-masazh-veliko-tarnovo', '/masazh-grab-veliko-tarnovo',
-  '/rezervaciya', '/vaucheri', '/podari-masazh',
+  '/rezervaciya', '/vaucheri',
 ];
 
 function sitemapPages() {
@@ -108,7 +108,7 @@ async function main() {
   const pages = sitemapPages();
   const config = options(process.argv.slice(2), pages);
   const jobs = config.paths.flatMap((path) => {
-    const profiles = config.includeMeta && ['/vaucheri', '/podari-masazh', '/en/vouchers'].includes(path)
+    const profiles = config.includeMeta && ['/vaucheri', '/en/vouchers'].includes(path)
       ? ['browser', 'googlebot', 'meta']
       : ['browser', 'googlebot'];
     return profiles.map((agent) => ({ path, agent }));
