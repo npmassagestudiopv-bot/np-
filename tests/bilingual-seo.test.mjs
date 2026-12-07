@@ -92,7 +92,9 @@ test('Both voucher pages share their own cover from the initial HTML', () => {
   for (const path of ['/vaucheri', '/en/vouchers']) {
     const { document, canonical } = pages.get(path);
     const cover = document.querySelector('main img').src;
-    assert.match(cover, /^https:\/\/public\.readdy\.ai\/ai\/img_res\/.+\.jpg$/);
+    const url = new URL(cover);
+    assert.equal(url.origin, 'https://cdn.jsdelivr.net');
+    assert.match(url.pathname, /^\/gh\/npmassagestudiopv-bot\/np-@[a-f0-9]{40}\/public\/voucher-assets\/voucher-cover\.jpg$/);
     assert.equal(document.querySelector('meta[property="og:image"]').content, cover);
     assert.equal(document.querySelector('meta[name="twitter:image"]').content, cover);
     assert.equal(document.querySelector('meta[property="og:url"]').content, canonical);
