@@ -4,12 +4,9 @@ import { italicFont, sansFont, serifFont } from './assets.ts';
 import { LOCATIONS, VOUCHERS, type VoucherOrder } from './catalog.ts';
 
 const pointsPerMillimetre = 72 / 25.4;
-const pageWidth = 210 * pointsPerMillimetre;
-const pageHeight = 148 * pointsPerMillimetre;
-const designWidth = 780;
-const designHeight = 520;
-const scale = pageWidth / designWidth;
-const verticalInset = (pageHeight - designHeight * scale) / 2;
+const pageWidth = 200 * pointsPerMillimetre;
+const pageHeight = 100 * pointsPerMillimetre;
+const scale = pointsPerMillimetre / 4;
 
 function supported(text: string, font: PDFFont) {
   const available = new Set(font.getCharacterSet());
@@ -73,14 +70,13 @@ export async function makeVoucherPdf(order: VoucherOrder) {
   const muted = rgb(.28, .34, .29);
   const gold = rgb(.76, .64, .44);
   const pale = rgb(.87, .84, .75);
-  const yOnPage = (y: number) => verticalInset + y * scale;
   const rule = (x1: number, x2: number, y: number, color = pale) =>
     page.drawLine({
-      start: { x: x1 * scale, y: yOnPage(y) }, end: { x: x2 * scale, y: yOnPage(y) },
+      start: { x: x1 * scale, y: y * scale }, end: { x: x2 * scale, y: y * scale },
       thickness: .7 * scale, color,
     });
   const put = (text: string, font: PDFFont, size: number, x: number, y: number, color = ink) =>
-    page.drawText(supported(text, font), { x: x * scale, y: yOnPage(y), size: size * scale, font, color });
+    page.drawText(supported(text, font), { x: x * scale, y: y * scale, size: size * scale, font, color });
   function fitted(text: string, font: PDFFont, width: number, maxLines: number, fontSize: number) {
     const value = supported(text, font);
     let size = fontSize;
@@ -97,51 +93,55 @@ export async function makeVoucherPdf(order: VoucherOrder) {
   }
 
   page.drawRectangle({ x: 0, y: 0, width: pageWidth, height: pageHeight, color: paper });
-  page.drawRectangle({ x: 0, y: 0, width: 235 * scale, height: pageHeight, color: green });
-  const frameInset = 19 * scale;
+  const sidebar = 218;
+  const frameInset = 16 * scale;
+  page.drawRectangle({ x: 0, y: 0, width: sidebar * scale, height: pageHeight, color: green });
   page.drawRectangle({
-    x: frameInset, y: frameInset, width: 197 * scale, height: pageHeight - 2 * frameInset,
+    x: frameInset, y: frameInset, width: sidebar * scale - 2 * frameInset, height: pageHeight - 2 * frameInset,
     borderColor: gold, borderWidth: .7 * scale,
   });
-  const mark = 'NP';
-  put(mark, serif, 74, (235 - serif.widthOfTextAtSize(mark, 74)) / 2, 344, cream);
-  rule(68, 167, 324, gold);
-  put('MASSAGE STUDIO', sans, 12, 63, 299, cream);
-  put('ПОДАРЪЧЕН ВАУЧЕР', sans, 9.5, 65, 279, gold);
-  rule(47, 188, 143, gold);
-  put('ЗАПАЗВАНЕ НА ЧАС', sans, 9.5, 47, 122, gold);
-  put('+359 988 926 120', sans, 13, 47, 100, cream);
+  const sidebarTitle = (text: string, font: PDFFont, size: number, y: number, color = cream) =>
+    put(text, font, size, (sidebar - font.widthOfTextAtSize(text, size)) / 2, y, color);
+  sidebarTitle('NP', serif, 68, 261);
+  rule(62, 156, 243, gold);
+  sidebarTitle('MASSAGE STUDIO', sans, 12.5, 222);
+  sidebarTitle('ПОДАРЪЧЕН ВАУЧЕР', sans, 10, 203, gold);
+  rule(36, 182, 117, gold);
+  put('ЗАПАЗВАНЕ НА ЧАС', sans, 10, 36, 97, gold);
+  put('+359 988 926 120', sans, 14, 36, 77, cream);
   const locationLines = order.location === 'vt'
     ? ['Велико Търново', 'бул. „България“ 72']
     : order.location === 'pavlikeni'
       ? ['Павликени', 'ул. „Атанас Дончев“ 10']
       : ['В. Търново · бул. „България“ 72', 'Павликени · ул. „Атанас Дончев“ 10'];
-  locationLines.forEach((line, i) => block(line, sans, 142, 1, 10, 47, 73 - i * 14, cream));
+  locationLines.forEach((line, i) => block(line, sans, 146, 1, 10, 36, 55 - i * 15, cream));
 
-  const left = 271;
-  const right = 744;
+  const left = 248;
+  const right = 768;
+  const secondColumn = 520;
+  const contentWidth = right - left;
   const product = VOUCHERS[order.product];
-  put('ПОДАРЪК ЗА ПОЧИВКА', sans, 10, left, 468, muted);
-  block(product.name, serif, 472, 1, 38, left, 414);
-  put(product.detail + '  ·  ' + order.quantity + ' бр.', sans, 11, left, 386, muted);
-  rule(left, right, 366);
+  put('ПОДАРЪК ЗА ПОЧИВКА', sans, 11, left, 362, muted);
+  block(product.name, serif, contentWidth, 1, 39, left, 322);
+  put(product.detail + '  ·  ' + order.quantity + ' бр.', sans, 12, left, 294, muted);
+  rule(left, right, 277);
 
   const names = [
     { label: 'ПОДАРЯВА', value: order.sender, x: left },
-    { label: 'ПОЛУЧАВА', value: order.recipient || 'Притежателят на ваучера', x: 516 },
+    { label: 'ПОЛУЧАВА', value: order.recipient || 'Притежателят на ваучера', x: secondColumn },
   ];
   for (const name of names) {
-    put(name.label, sans, 9.5, name.x, 342, muted);
-    block(name.value, serif, 218, 2, 20, name.x, 316);
+    put(name.label, sans, 10, name.x, 258, muted);
+    block(name.value, serif, 248, 2, 20, name.x, 240);
   }
-  rule(left, right, 275);
-  if (order.occasion) block(order.occasion, italic, 470, 1, 24, left, 239);
-  if (order.message) block(order.message, sans, 467, 7, 13, left, order.occasion ? 210 : 233, muted);
+  rule(left, right, 205);
+  if (order.occasion) block(order.occasion, italic, contentWidth, 1, 24, left, 176);
+  if (order.message) block(order.message, sans, contentWidth, 7, 12.5, left, order.occasion ? 154 : 178, muted);
 
-  rule(left, right, 90);
-  put('КОД НА ВАУЧЕРА', sans, 9.5, left, 67, muted);
-  put(order.code, sans, 13, left, 45);
-  put(order.paid_at ? 'ВАЛИДЕН ДО' : 'ПРЕДВАРИТЕЛЕН ПРЕГЛЕД', sans, 9.5, 516, 67, muted);
-  put(order.paid_at ? voucherExpiry(order.paid_at) : 'Издава се след плащане', sans, 13, 516, 45);
+  rule(left, right, 53);
+  put('КОД НА ВАУЧЕРА', sans, 10, left, 37, muted);
+  put(order.code, sans, 13, left, 19);
+  put(order.paid_at ? 'ВАЛИДЕН ДО' : 'ПРЕДВАРИТЕЛЕН ПРЕГЛЕД', sans, 10, secondColumn, 37, muted);
+  put(order.paid_at ? voucherExpiry(order.paid_at) : 'Издава се след плащане', sans, 13, secondColumn, 19);
   return document.saveAsBase64({ useObjectStreams: false });
 }
