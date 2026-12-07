@@ -200,9 +200,9 @@ test('Booking keeps payload/409/success flows and never offers unchecked slots',
   assert.equal(slot('09:00').disabled, false);
 });
 
-test('All 104 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
+test('All 103 sitemap routes have real content, unique metadata, correct language and clean schemas', () => {
   const manifest = JSON.parse(readFileSync(resolve('out/prerender-manifest.json'), 'utf8'));
-  assert.equal(manifest.length, 104);
+  assert.equal(manifest.length, 103);
   const sitemap = readFileSync(resolve('out/sitemap.xml'), 'utf8');
   for (const page of manifest) {
     const file = resolve('out', page.path.slice(1), 'index.html');
@@ -224,4 +224,14 @@ test('All 104 sitemap routes have real content, unique metadata, correct languag
   }
   const notFound = new JSDOM(readFileSync(resolve('out/404.html'), 'utf8')).window.document;
   assert.match(notFound.querySelector('meta[name=robots]').content, /noindex/);
+  const legacyRedirects = JSON.parse(readFileSync(resolve('src/router/legacyRedirects.json'), 'utf8'));
+  for (const [from, to] of Object.entries(legacyRedirects)) {
+    const window = new JSDOM(readFileSync(resolve('out', from.slice(1), 'index.html'), 'utf8')).window;
+    const target = `https://npmassagestudio.com${to}`;
+    assert.equal(window.document.querySelector('link[rel=canonical]').href, target, from);
+    assert.equal(window.document.querySelector('meta[http-equiv=refresh]').content, `0;url=${target}`, from);
+    assert.ok(sitemap.includes(`<loc>${target}</loc>`), to);
+    assert.ok(!sitemap.includes(`<loc>https://npmassagestudio.com${from}</loc>`), from);
+    window.close();
+  }
 });

@@ -2,6 +2,7 @@ import { locationsFaqEn } from '@/mocks/englishFaqs';
 import { localizePageSeo } from '@/lib/localizedSeo';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import FaqAccordion from '@/components/feature/FaqAccordion';
@@ -98,6 +99,7 @@ export default function LocationsPage() {
                 mapSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2913.0!2d25.612733413492446!3d43.08103687090604!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40a927b124cc50df:0x527bf18671441e41!2sNP+Massage+Studio!5e0!3m2!1sen!2sbg!4v1700000000000"
                 mapTitle={isEn ? "NP Massage Studio \u2014 72 Bulgaria Boulevard, Veliko Tarnovo 5000" : "NP Massage Studio — бул. България 72, Велико Търново 5000"}
                 directionsUrl="https://www.google.com/maps/place/NP+Massage+Studio+%7C+%D0%9C%D0%B0%D1%81%D0%B0%D0%B6%D0%BD%D0%BE+%D1%81%D1%82%D1%83%D0%B4%D0%B8%D0%BE+%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE+%D0%A2%D1%8A%D1%80%D0%BD%D0%BE%D0%B2%D0%BE/@43.080935,25.6127656,17z"
+                priceLink={!isEn ? { path: '/masazhi-veliko-tarnovo', text: 'Услуги и цени във Велико Търново' } : undefined}
               />
               <LocationCard
                 title={t('locationPvTitle')}
@@ -185,9 +187,9 @@ export default function LocationsPage() {
   );
 }
 
-function LocationCard({ title, address, desc, features, mapSrc, mapTitle, directionsUrl }: {
+function LocationCard({ title, address, desc, features, mapSrc, mapTitle, directionsUrl, priceLink }: {
   title: string; address: string; desc: string; features: string;
-  mapSrc: string; mapTitle: string; directionsUrl?: string;
+  mapSrc: string; mapTitle: string; directionsUrl?: string; priceLink?: { path: string; text: string };
 }) {
   const { isEn } = useLocalizedNav();
   const { ref, isVisible } = useScrollReveal({ threshold: 0.1 });
@@ -232,6 +234,7 @@ function LocationCard({ title, address, desc, features, mapSrc, mapTitle, direct
             {isEn ? "Open in Google Maps" : "Отвори в Google Maps"}
           </a>
         )}
+        {priceLink && <p className="mt-4"><Link to={priceLink.path} className="text-link">{priceLink.text}</Link></p>}
       </div>
     </div>
   );

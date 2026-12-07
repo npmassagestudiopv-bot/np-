@@ -4,6 +4,7 @@ import type { RouteObject } from "react-router-dom";
 import { Navigate, useLocation } from "react-router-dom";
 import AuthGuard from "@/components/base/AuthGuard";
 import { landingPages } from "@/mocks/landingPages";
+import legacyRedirects from "./legacyRedirects.json";
 
 const AdminLoginPage = lazy(() => import("@/pages/admin/login/page"));
 const AdminDashboardPage = lazy(() => import("@/pages/admin/dashboard/page"));
@@ -102,20 +103,14 @@ const routes: RouteObject[] = [
     path: `/${lp.path}`,
     element: (
       <LazyPage>
-        <LandingPageComponent title={lp.title} description={lp.description} location={lp.location} service={lp.service} canonicalPath={lp.path === 'naj-dobar-masazh-veliko-tarnovo' ? '/masazhi-veliko-tarnovo' : `/${lp.path}`} />
+        <LandingPageComponent title={lp.title} description={lp.description} location={lp.location} service={lp.service} canonicalPath={`/${lp.path}`} />
       </LazyPage>
     ),
   })),
-  // 301 redirects: *-tarnovo → *-veliko-tarnovo
-  { path: "/klassicheski-masazh-tarnovo", element: <Navigate to="/klassicheski-masazh-veliko-tarnovo" replace /> },
-  { path: "/sporten-masazh-tarnovo", element: <Navigate to="/sporten-masazh-veliko-tarnovo" replace /> },
-  { path: "/anticeluliten-masazh-tarnovo", element: <Navigate to="/anticeluliten-masazh-veliko-tarnovo" replace /> },
-  { path: "/aromaterapiya-tarnovo", element: <Navigate to="/aromaterapiya-veliko-tarnovo" replace /> },
-  { path: "/masazh-grab-tarnovo", element: <Navigate to="/masazh-grab-veliko-tarnovo" replace /> },
-  { path: "/relaksirasht-masazh-tarnovo", element: <Navigate to="/relaksirasht-masazh-veliko-tarnovo" replace /> },
-  { path: "/lecheben-masazh-tarnovo", element: <Navigate to="/lecheben-masazh-veliko-tarnovo" replace /> },
-  { path: "/turski-masazh-tarnovo", element: <Navigate to="/turski-masazh-veliko-tarnovo" replace /> },
-  { path: "/dubok-takannen-masazh-tarnovo", element: <Navigate to="/dubok-takannen-masazh-veliko-tarnovo" replace /> },
+  ...Object.entries(legacyRedirects).map(([path, target]) => ({
+    path,
+    element: <Navigate to={target} replace />,
+  })),
   { path: "*", element: <LazyPage><NotFound /></LazyPage> },
 ];
 

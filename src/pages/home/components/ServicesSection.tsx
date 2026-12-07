@@ -42,6 +42,12 @@ export default function ServicesSection() {
             {t('heroServices')}
             <i className="ri-arrow-right-line transition-transform duration-300" />
           </Link>
+          {!isEn && (
+            <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
+              <Link to="/masazhi-veliko-tarnovo" className="text-link">Цени за масаж във Велико Търново</Link>
+              <Link to="/podari-masazh" className="text-link">Персонализиран ваучер за масаж</Link>
+            </div>
+          )}
         </div>
 
         <p className="max-w-3xl mx-auto mt-8 text-sm text-foreground-600 text-center leading-relaxed">

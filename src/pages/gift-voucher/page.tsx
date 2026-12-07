@@ -1,14 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import { useSeo } from '@/hooks/useSeo';
+import { buildWebPageSchema } from '@/lib/seoSchemas';
 import { trackVoucherLead } from '@/lib/metaPixel';
 import { voucherAction } from '@/lib/voucherOrders';
 import { euros, NEW_VOUCHER, parseVoucher, VOUCHERS } from '../../../supabase/functions/voucher-orders/catalog';
 import { VoucherForm, VoucherPreview } from './VoucherForm';
 
-const title = 'Подари масаж | Персонализиран ваучер от NP Massage Studio';
-const description = 'Създай подаръчен ваучер за масаж с име и лично послание. Виж как ще изглежда и го получи като PDF след потвърдено плащане. Велико Търново и Павликени.';
+const title = 'Персонализиран ваучер за масаж във Велико Търново | NP Massage Studio';
+const description = 'Ваучер за масаж с име и лично послание от 15 €. Получаваш PDF след потвърдено плащане. Валиден 6 месеца във Велико Търново или Павликени.';
 
 export default function GiftVoucherPage() {
   const [values, setValues] = useState(NEW_VOUCHER);
@@ -23,8 +25,10 @@ export default function GiftVoucherPage() {
     title,
     description,
     canonical: '/podari-masazh',
+    lastModified: '2026-12-07',
     hreflangs: [{ lang: 'bg', url: '/podari-masazh' }, { lang: 'x-default', url: '/podari-masazh' }],
     og: { title, description, image: 'https://npmassagestudio.com/voucher-assets/voucher-template.jpg' },
+    schemas: [buildWebPageSchema(title, description, '/podari-masazh')],
   });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -54,8 +58,8 @@ export default function GiftVoucherPage() {
       <Navbar />
       <main id="main-content" className="gift-page">
         <div className="gift-intro">
-          <h1>Подари момент<br />на спокойствие.</h1>
-          <p>Избери масаж и добави думи, които ще прочете само човекът, за когото е подаръкът.</p>
+          <h1>Подари масаж с лично послание</h1>
+          <p>Персонализиран ваучер от 15 € за Велико Търново или Павликени. Избери масаж, напиши посвещение и получи ваучера като PDF по имейл след потвърдено плащане. <Link to="/masazhi-veliko-tarnovo" className="text-link">Виж услугите и цените</Link>.</p>
         </div>
         <div className="gift-layout">
           <div className="gift-visual">
