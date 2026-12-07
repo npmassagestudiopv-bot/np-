@@ -6,6 +6,7 @@ const navItems = [
   { path: '/admin/appointments', icon: 'ri-calendar-line', label: 'Календар' },
   { path: '/admin/blog', icon: 'ri-article-line', label: 'Блог' },
   { path: '/admin/messages', icon: 'ri-mail-line', label: 'Съобщения' },
+  { path: '/admin/vouchers', icon: 'ri-gift-line', label: 'Ваучери' },
   { path: '/admin/history', icon: 'ri-history-line', label: 'История' },
 ];
 

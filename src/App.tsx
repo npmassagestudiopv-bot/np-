@@ -4,6 +4,7 @@ import { I18nextProvider } from "react-i18next";
 import i18n from "./i18n";
 import CookieBanner from "./components/feature/CookieBanner";
 import ScrollToTop from "./components/feature/ScrollToTop";
+import MetaPixel from "./components/feature/MetaPixel";
 import PageLoader from "./components/feature/PageLoader";
 import { AuthProvider } from "./hooks/useAuth";
 
@@ -13,6 +14,7 @@ function App() {
       <AuthProvider>
         <BrowserRouter basename={__BASE_PATH__}>
           <ScrollToTop />
+          <MetaPixel />
           <PageLoader />
           <a href="#main-content" className="skip-to-content">Skip to content</a>
           <AppRoutes />

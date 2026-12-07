@@ -1,0 +1,117 @@
+@font-face {
+  font-family: Marck Script;
+  src: url('/voucher-assets/MarckScript-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+.gift-page {
+  padding: 112px 24px 64px;
+  background: #f7f3eb;
+  color: #24231f;
+}
+
+.gift-intro, .gift-layout {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.gift-intro { margin-bottom: 32px; }
+.gift-intro h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  line-height: .96;
+  letter-spacing: -.06em;
+  font-weight: 400;
+  margin-bottom: 16px;
+}
+.gift-intro p { max-width: 430px; line-height: 1.65; }
+.gift-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+}
+.gift-visual { position: sticky; top: 96px; }
+.gift-panel {
+  background: #fffdf8;
+  border: 1px solid #ded5c7;
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 30px);
+}
+.gift-panel h2 {
+  margin-bottom: 18px;
+  font: normal clamp(1.6rem, 4vw, 2rem)/1.15 Georgia, serif;
+}
+.gift-fields {
+  display: grid;
+  min-width: 0;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.gift-fields label { display: block; min-width: 0; font-size: .88rem; font-weight: 600; }
+.gift-fields :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 11px;
+  border: 1px solid #c9c0b3;
+  border-radius: 8px;
+  min-height: 44px;
+  background: #fff;
+  color: #24231f;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.gift-fields :is(input, select, textarea):focus-visible {
+  outline: 2px solid #37513e;
+  outline-offset: 1px;
+}
+.gift-fields textarea { resize: vertical; }
+.gift-field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.gift-field-pair:has(input[type='number']) { grid-template-columns: minmax(0, 1fr) 64px; }
+.gift-optional { font-weight: 400; color: #62594e; }
+.gift-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gift-submit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.gift-total strong { display: block; font-size: 1.65rem; line-height: 1.2; }
+.gift-button { padding: 11px 16px; min-height: 44px; border-radius: 8px; background: #2e4736; color: white; font-weight: 600; }
+.gift-button:disabled { opacity: .6; }
+.gift-caption { margin-top: 10px; font-size: .83rem; color: #61594e; }
+.gift-caption a { text-decoration: underline; }
+.gift-error { margin-top: 12px; color: #932a25; }
+.gift-result p + p { margin-top: 12px; }
+.gift-voucher-preview {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  aspect-ratio: 1535 / 1024;
+  margin: 0;
+  color: #241a13;
+  filter: drop-shadow(0 10px 15px #27190d23);
+}
+.gift-voucher-preview img { width: 100%; height: auto; display: block; }
+.gift-voucher-preview span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.03;
+  font-family: 'Marck Script', cursive;
+}
+.gift-preview-service { inset: 28% 17% auto 38%; height: 8%; font-family: Georgia, serif !important; font-size: 3.2cqw; font-weight: 600; }
+.gift-preview-quantity { inset: 43.8% 44% auto 44%; height: 13.5%; font-family: Georgia, serif !important; font-size: 6.7cqw; color: #fff8e9; }
+.gift-preview-sender { inset: 51% 61% auto 6%; height: 9.5%; font-size: 4.7cqw; }
+.gift-preview-recipient { inset: 51% 4.5% auto 63.5%; height: 9.5%; font-size: 4.7cqw; }
+.gift-preview-occasion { inset: 66.5% 13% auto; height: 9%; font-size: 5.1cqw; }
+.gift-preview-message { inset: 75.5% 13% auto; height: 6.1%; font-size: 2.45cqw; white-space: pre-line; }
+
+@media (max-width: 740px) {
+  .gift-page { padding: 88px 16px 55px; }
+  .gift-layout { grid-template-columns: 1fr; }
+  .gift-visual { position: static; }
+  .gift-intro { margin-bottom: 25px; }
+}

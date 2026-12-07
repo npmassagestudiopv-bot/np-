@@ -1,6 +1,7 @@
 import { voucherFaqEn } from '@/mocks/englishFaqs';
 import { localizePageSeo } from '@/lib/localizedSeo';
 import { useState, useMemo } from 'react';
+import { trackVoucherLead } from '@/lib/metaPixel';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -168,6 +169,7 @@ export default function VouchersPage() {
         body: data.toString(),
       });
       if (res.ok) {
+        if (voucher) trackVoucherLead(crypto.randomUUID(), Number.parseFloat(voucher.price));
         setFormStatus('success');
         form.reset();
         setSelectedVoucher(null);

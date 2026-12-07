@@ -2,6 +2,7 @@ import { useLocalizedNav } from '@/hooks/useLocalizedNav';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { consentChangeEvent, consentSettingsEvent } from '@/lib/metaPixel';
 import { invokeCookieConsent } from '@/lib/supabase';
 
 interface ConsentState {
@@ -27,15 +28,19 @@ export default function CookieBanner() {
   });
 
   useEffect(() => {
-    const stored = localStorage.getItem('np_cookie_consent');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (parsed.accepted) {
-        setConsent(parsed);
-        return;
-      }
+    const open = () => {
+      setShowDetails(true);
+      setVisible(true);
+    };
+    window.addEventListener(consentSettingsEvent, open);
+    try {
+      const stored = JSON.parse(localStorage.getItem('np_cookie_consent') ?? 'null');
+      if (stored?.accepted === true) setConsent(stored);
+      else setVisible(true);
+    } catch {
+      setVisible(true);
     }
-    setVisible(true);
+    return () => window.removeEventListener(consentSettingsEvent, open);
   }, []);
 
   const saveConsent = async (type: 'full' | 'minimal' | 'custom') => {
@@ -47,7 +52,8 @@ export default function CookieBanner() {
       accepted: true,
     };
     setConsent(newConsent);
-    localStorage.setItem('np_cookie_consent', JSON.stringify(newConsent));
+    try { localStorage.setItem('np_cookie_consent', JSON.stringify(newConsent)); } catch { /* Storage is disabled. */ }
+    window.dispatchEvent(new Event(consentChangeEvent));
     setVisible(false);
 
     try {
