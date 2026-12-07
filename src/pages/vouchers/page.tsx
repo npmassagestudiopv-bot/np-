@@ -18,6 +18,8 @@ import {
   buildProductSchema,
 } from '@/lib/seoSchemas';
 
+const VOUCHER_COVER = 'https://public.readdy.ai/ai/img_res/06c4ee2cc68d24d596802be5738d65c4.jpg';
+
 const VOUCHER_OPTIONS = [
   {
     id: 'relaxing',
@@ -132,6 +134,7 @@ export default function VouchersPage() {
     og: {
       title: 'Подаръчни ваучери за масаж | NP Massage Studio',
       description: 'Подарете незабравимо преживяване с ваучер за масаж от NP Massage Studio.',
+      image: VOUCHER_COVER,
     },
     schemas: [
       buildWebPageSchema(
@@ -233,7 +236,7 @@ function HeroSection({ isEn }: { isEn: boolean }) {
   return (
     <section className="relative w-full h-[340px] md:h-[420px] overflow-hidden">
       <img
-        src="https://readdy.ai/api/search-image?query=Elegant%20gift%20voucher%20presentation%20with%20ribbon%2C%20luxury%20spa%20atmosphere%2C%20warm%20golden%20light%2C%20candles%2C%20soft%20towels%2C%20massage%20oils%20on%20marble%20surface%2C%20serene%20and%20relaxing%20spa%20environment%2C%20premium%20gift%20concept%2C%20muted%20warm%20tones%2C%20editorial%20photography&width=1600&height=840&seq=voucher-hero-2026&orientation=landscape"
+        src={VOUCHER_COVER}
         alt={isEn ? "Massage gift vouchers at NP Massage Studio in Veliko Tarnovo" : "Подаръчни ваучери за масаж NP Massage Studio Велико Търново"}
         className="w-full h-full object-cover object-top"
         loading="eager"
