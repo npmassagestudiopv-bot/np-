@@ -1,6 +1,7 @@
 import { voucherFaqEn } from '@/mocks/englishFaqs';
 import { localizePageSeo } from '@/lib/localizedSeo';
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { trackVoucherLead } from '@/lib/metaPixel';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
@@ -118,7 +119,7 @@ export default function VouchersPage() {
     description: 'Подарете незабравимо преживяване! Подаръчни ваучери за класически, спортен, антицелулитен масаж, ароматерапия и масаж на гръб в NP Масажно студио. Две локации: Велико Търново и Павликени. Тел: +359 988 926 120.',
     keywords: 'подаръчен ваучер масаж, ваучер за масаж Велико Търново, подарък масаж Търново, ваучер ароматерапия, ваучер спортен масаж, NP Масажно студио ваучери',
     canonical: isEn ? '/en/vouchers' : '/vaucheri',
-    lastModified: '2026-08-06',
+    lastModified: isEn ? '2026-08-06' : '2026-12-07',
     hreflangs: [
       { lang: 'bg', url: '/vaucheri' },
       { lang: 'en', url: '/en/vouchers' },
@@ -189,6 +190,7 @@ export default function VouchersPage() {
 
         <section className="w-full px-4 md:px-6 lg:px-10 py-14 md:py-20">
           <div className="max-w-5xl mx-auto">
+            {!isEn && <p className="mb-8 text-foreground-700">Ако искаш да добавиш име и посвещение, <Link to="/podari-masazh" className="text-link">създай персонализиран ваучер за масаж</Link>.</p>}
             <HowItWorks isEn={isEn} />
 
             <VoucherSelector

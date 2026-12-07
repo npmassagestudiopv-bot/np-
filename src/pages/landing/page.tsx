@@ -12,6 +12,7 @@ import { useSeo, baseUrl } from '@/hooks/useSeo';
 import {
   buildBreadcrumbSchema,
   buildLocalBusinessSchema,
+  buildLocalBusinessVtSchema,
   buildFaqSchema,
   buildWebPageSchema,
   buildPlaceSchema,
@@ -28,6 +29,17 @@ interface LandingPageProps {
 }
 
 const STUDIO_CITIES = new Set(['Велико Търново', 'Павликени']);
+
+const VT_STUDIO_PATH = '/masazhi-veliko-tarnovo';
+const VT_SERVICES = serviceSeoItems(false);
+const VT_SERVICE_INTROS: Record<string, string> = {
+  '/klassicheski-masazh-veliko-tarnovo': 'Масаж на цяло тяло с натиск според предпочитанията ви. Подходящ избор, ако искате да се отпуснете или за пръв път посещавате студиото.',
+  '/relaksirasht-masazh-veliko-tarnovo': 'Подарете си час в спокойно темпо. В началото кажете какъв натиск предпочитате и дали има зони, които искате да пропуснем.',
+  '/sporten-masazh-veliko-tarnovo': 'Кажете ни как тренирате и кои мускулни групи сте натоварили. Ще насочим сесията към тези зони и ще съобразим натиска с предпочитанията ви.',
+  '/anticeluliten-masazh-veliko-tarnovo': 'Фокусиран масаж на бедрата, ханша и корема. Можете да запазите единично посещение или да попитате за пакет от десет процедури.',
+  '/aromaterapiya-veliko-tarnovo': 'Масаж с етерични масла за спокойна почивка. Кажете ни предварително, ако имате чувствителност към аромат или съставка.',
+  '/masazh-grab-veliko-tarnovo': '40 минути, посветени на гърба, раменете и врата. Преди да започнем, кажете ни къде усещате напрежение и какъв натиск ви е комфортен.',
+};
 
 const SERVICE_AREA_META: Record<string, { nearestStudio: string; nearestAddress: string; timeMin: string; distanceKm: string; lat: string; lng: string }> = {
   'Габрово': { nearestStudio: 'Велико Търново', nearestAddress: 'бул. България 72, Велико Търново', timeMin: '45', distanceKm: '45', lat: '43.08103687090604', lng: '25.612733413492446' },
@@ -58,26 +70,26 @@ const FAQ_STUDIO = [
 
 const RELATED_CONTENT_MAP: Record<string, { blogSlugs: string[]; landingPaths: Array<{ path: string; label: string }> }> = {
   'Масажи': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'kolko-chesto-masazh-rutina-np-massage'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
-  'Класически масаж': { blogSlugs: ['polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni'], landingPaths: [{ path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
+  'Класически масаж': { blogSlugs: ['polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni'], landingPaths: [{ path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
   'Спортен масаж': { blogSlugs: ['sporten-masazh-vazstanovyavane-veliko-tarnovo', 'razlika-lecheben-sporten-masazh'], landingPaths: [{ path: '/koj-masazh-pri-bolki-v-krasta', label: 'Масаж при болки в кръста' }, { path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }] },
-  'Антицелулитен масаж': { blogSlugs: ['anticeluliten-masazh-rezultati-pavlikeni'], landingPaths: [{ path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
+  'Антицелулитен масаж': { blogSlugs: ['anticeluliten-masazh-rezultati-pavlikeni'], landingPaths: [{ path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
   'Ароматерапия': { blogSlugs: ['aromaterapiya-eterichni-masla-veliko-tarnovo', 'masazh-stres-oblekchavane-veliko-tarnovo'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
   'Масаж на гръб': { blogSlugs: ['chastichen-masazh-grab-oblekchavane-veliko-tarnovo', 'pomaga-li-masazhat-pri-diskopatiya'], landingPaths: [{ path: '/masazh-pri-diskopatiya', label: 'Масаж при дископатия' }, { path: '/koj-masazh-pri-bolki-v-krasta', label: 'Масаж при болки в кръста' }] },
   'Лечебен масаж': { blogSlugs: ['pomaga-li-masazhat-pri-diskopatiya', 'razlika-lecheben-sporten-masazh'], landingPaths: [{ path: '/kade-lecheben-masazh-veliko-tarnovo', label: 'Къде лечебен масаж' }, { path: '/masazh-pri-diskopatiya', label: 'Масаж при дископатия' }] },
   'Масаж при болки в гърба': { blogSlugs: ['pomaga-li-masazhat-pri-diskopatiya', 'chastichen-masazh-grab-oblekchavane-veliko-tarnovo'], landingPaths: [{ path: '/koj-masazh-pri-bolki-v-krasta', label: 'Масаж при болки в кръста' }, { path: '/kade-lecheben-masazh-veliko-tarnovo', label: 'Къде лечебен масаж' }] },
   'Масаж при стрес и напрежение': { blogSlugs: ['masazh-stres-oblekchavane-veliko-tarnovo', 'aromaterapiya-eterichni-masla-veliko-tarnovo'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
-  'Масаж за възстановяване след тренировка': { blogSlugs: ['sporten-masazh-vazstanovyavane-veliko-tarnovo', 'kolko-chesto-masazh-rutina-np-massage'], landingPaths: [{ path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }] },
+  'Масаж за възстановяване след тренировка': { blogSlugs: ['sporten-masazh-vazstanovyavane-veliko-tarnovo', 'kolko-chesto-masazh-rutina-np-massage'], landingPaths: [{ path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }] },
   'Масаж при главоболие': { blogSlugs: ['masazh-stres-oblekchavane-veliko-tarnovo', 'chastichen-masazh-grab-oblekchavane-veliko-tarnovo'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }] },
   'Масаж при схванат врат': { blogSlugs: ['pomaga-li-masazhat-pri-diskopatiya', 'chastichen-masazh-grab-oblekchavane-veliko-tarnovo'], landingPaths: [{ path: '/masazh-pri-diskopatiya', label: 'Масаж при дископатия' }, { path: '/kade-lecheben-masazh-veliko-tarnovo', label: 'Къде лечебен масаж' }] },
-  'Релаксиращ масаж': { blogSlugs: ['polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni', 'masazh-stres-oblekchavane-veliko-tarnovo', 'kolko-vreme-trae-edin-masazh'], landingPaths: [{ path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
+  'Релаксиращ масаж': { blogSlugs: ['polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni', 'masazh-stres-oblekchavane-veliko-tarnovo', 'kolko-vreme-trae-edin-masazh'], landingPaths: [{ path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
   'Турски масаж': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }] },
   'Дълбок тъканен масаж': { blogSlugs: ['pomaga-li-masazhat-pri-diskopatiya', 'razlika-lecheben-sporten-masazh'], landingPaths: [{ path: '/koj-masazh-pri-bolki-v-krasta', label: 'Масаж при болки в кръста' }, { path: '/kade-lecheben-masazh-veliko-tarnovo', label: 'Къде лечебен масаж' }] },
-  'Масажно студио': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'kolko-chesto-masazh-rutina-np-massage'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }, { path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }] },
-  'Професионален масаж': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni', 'kolko-vreme-trae-edin-masazh'], landingPaths: [{ path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
+  'Масажно студио': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'kolko-chesto-masazh-rutina-np-massage'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }, { path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }] },
+  'Професионален масаж': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni', 'kolko-vreme-trae-edin-masazh'], landingPaths: [{ path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
   'Масаж при дископатия': { blogSlugs: ['pomaga-li-masazhat-pri-diskopatiya', 'razlika-lecheben-sporten-masazh'], landingPaths: [{ path: '/kade-lecheben-masazh-veliko-tarnovo', label: 'Къде лечебен масаж' }, { path: '/koj-masazh-pri-bolki-v-krasta', label: 'Масаж при болки в кръста' }] },
   'Най-добър масаж': { blogSlugs: ['masazhi-veliko-tarnovo-pavlikeni-pulno-rukovodstvo', 'polzi-klasicheski-masazh-veliko-tarnovo-pavlikeni'], landingPaths: [{ path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }, { path: '/polzi-ot-redoven-masazh', label: 'Ползи от редовен масаж' }] },
   'Масаж при болки в кръста': { blogSlugs: ['pomaga-li-masazhat-pri-diskopatiya', 'chastichen-masazh-grab-oblekchavane-veliko-tarnovo'], landingPaths: [{ path: '/kade-lecheben-masazh-veliko-tarnovo', label: 'Къде лечебен масаж' }, { path: '/masazh-pri-diskopatiya', label: 'Масаж при дископатия' }] },
-  'Ползи от редовен масаж': { blogSlugs: ['kolko-chesto-masazh-rutina-np-massage', 'masazh-stres-oblekchavane-veliko-tarnovo', 'kolko-vreme-trae-edin-masazh'], landingPaths: [{ path: '/naj-dobar-masazh-veliko-tarnovo', label: 'Най-добър масаж' }, { path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }] },
+  'Ползи от редовен масаж': { blogSlugs: ['kolko-chesto-masazh-rutina-np-massage', 'masazh-stres-oblekchavane-veliko-tarnovo', 'kolko-vreme-trae-edin-masazh'], landingPaths: [{ path: VT_STUDIO_PATH, label: 'Цени за масаж във Велико Търново' }, { path: '/profesionalen-masazh-veliko-tarnovo', label: 'Професионален масаж' }] },
 };
 
 const BLOG_TITLE_MAP: Record<string, string> = {
@@ -109,6 +121,13 @@ export default function LandingPage({ title, description, location, service, can
 
   const isStudioCity = STUDIO_CITIES.has(location);
   const isStudioOverview = isStudioCity && service === 'Масажи';
+  const isTarnovoOverview = isStudioOverview && canonicalPath === VT_STUDIO_PATH;
+  const vtServiceIntro = VT_SERVICE_INTROS[canonicalPath];
+  const vtOfferPath = canonicalPath === '/relaksirasht-masazh-veliko-tarnovo'
+    ? '/klassicheski-masazh-veliko-tarnovo'
+    : canonicalPath;
+  const vtOffer = vtServiceIntro ? VT_SERVICES.find(item => item.vtPath === vtOfferPath) : undefined;
+  const isVtAnticellulite = canonicalPath === '/anticeluliten-masazh-veliko-tarnovo';
   const areaMeta = isStudioCity ? null : (SERVICE_AREA_META[location] || null);
   const nearestStudio = areaMeta?.nearestStudio || 'Велико Търново';
 
@@ -124,6 +143,11 @@ export default function LandingPage({ title, description, location, service, can
       { q: 'Как да запазя час?', a: 'Изберете услуга, локация, дата и свободен час в онлайн формата или се обадете на +359 988 926 120. След изпращане на заявката ще се свържем с вас за потвърждение.' },
       { q: 'Какво е работното време?', a: 'Понеделник–Петък: 09:00–19:00. Събота: 09:00–17:00. Неделя: 10:00–16:00. Препоръчваме предварително записване.' },
     ];
+    if (vtOffer) return [
+      { q: `Колко струва ${service.toLowerCase()} във Велико Търново?`, a: `Сесията е ${vtOffer.duration.slice(2, -1)} минути и струва ${vtOffer.price} €.${isVtAnticellulite ? ' Пакетът от 10 антицелулитни процедури струва 175 €.' : ''}` },
+      { q: 'Къде се провежда масажът?', a: 'В NP Massage Studio, бул. „България“ 72, Велико Търново. Можете да запазите час онлайн или на +359 988 926 120.' },
+      { q: 'Какво да кажа преди сесията?', a: 'Споделете предпочитанията си за натиск, зоните, на които искате да обърнем внимание, и дали има зони или продукти, които да избегнем.' },
+    ];
     if (isStudioCity) return FAQ_STUDIO.map((item) => ({ q: item.q, a: item.a }));
     return [
       { q: `Къде точно се намира NP Massage Studio спрямо ${location}?`, a: `Ние нямаме физически салон в ${location}, но обслужваме клиенти от ${location} в най-близкото ни студио — в ${nearestStudio} (само на ${areaMeta!.timeMin} минути с кола). Адрес ${nearestStudio}: ${areaMeta!.nearestAddress}. Това е напълно оборудван професионален масажен салон с уютна атмосфера.` },
@@ -133,7 +157,7 @@ export default function LandingPage({ title, description, location, service, can
       { q: 'Как мога да запазя час?', a: `Обадете се на +359 988 926 120 или попълнете онлайн формата за резервация на ${baseUrl}/rezervaciya. Кажете ни от кой град идвате и ще ви помогнем да изберете удобен час. Потвърждаваме резервацията по телефон в рамките на 2 часа.` },
       { q: 'Какви са работните ви часове?', a: 'Работим всеки ден: Понеделник–Петък 09:00–19:00, Събота 09:00–17:00, Неделя 10:00–16:00. Двете локации (Велико Търново и Павликени) спазват еднакво работно време.' },
     ];
-  }, [isStudioOverview, isStudioCity, location, nearestStudio, areaMeta]);
+  }, [isStudioOverview, isStudioCity, location, nearestStudio, areaMeta, vtOffer, service, isVtAnticellulite]);
 
   const whyItems = useMemo(() => {
     if (!isStudioCity && areaMeta) {
@@ -159,7 +183,7 @@ export default function LandingPage({ title, description, location, service, can
     description,
     keywords: `${service.toLowerCase()} ${location.toLowerCase()}, ${service.toLowerCase()} Велико Търново, масаж ${location.toLowerCase()}, NP Масажно студио ${location}, професионален масаж, запази час масаж`,
     canonical: canonicalPath,
-    lastModified: isStudioOverview ? '2026-10-11' : '2026-06-20',
+    lastModified: isTarnovoOverview || vtOffer ? '2026-12-07' : isStudioOverview ? '2026-10-11' : '2026-06-20',
     hreflangs: locationObj.pathname === canonicalPath ? [
       { lang: 'bg', url: canonicalPath },
       { lang: 'x-default', url: canonicalPath },
@@ -178,7 +202,7 @@ export default function LandingPage({ title, description, location, service, can
         { name: location, url: LOCATION_PAGE_MAP[location] || '/lokacii' },
         { name: service },
       ], canonicalPath),
-      buildLocalBusinessSchema(),
+      isTarnovoOverview || vtOffer ? buildLocalBusinessVtSchema() : buildLocalBusinessSchema(),
       isStudioCity
         ? buildPlaceSchema(`NP Massage Studio — ${location}`, studioAddr.address, studioAddr.lat, studioAddr.lng)
         : null,
@@ -192,7 +216,7 @@ export default function LandingPage({ title, description, location, service, can
             ? description
             : `${service} за клиенти от ${location} — обслужвани в студиото на NP Massage Studio в ${nearestStudio} (${areaMeta!.timeMin} мин).`,
           provider: {
-            '@id': `${baseUrl}/#business`,
+            '@id': `${baseUrl}/#business${isTarnovoOverview || vtOffer ? '-veliko-tarnovo' : ''}`,
           },
           areaServed: {
             '@type': 'City',
@@ -227,6 +251,7 @@ export default function LandingPage({ title, description, location, service, can
                   name: service,
                   description,
                 },
+                ...(vtOffer ? { price: vtOffer.price, priceCurrency: 'EUR', url: `${baseUrl}${canonicalPath}` } : {}),
                 eligibleRegion: {
                   '@type': 'City',
                   name: location,
@@ -237,7 +262,7 @@ export default function LandingPage({ title, description, location, service, can
         },
       },
     ].filter(Boolean),
-  }), [title, description, location, service, canonicalPath, isStudioOverview, isStudioCity, nearestStudio, areaMeta, studioAddr, faqItems, locationObj.pathname]));
+  }), [title, description, location, service, canonicalPath, isStudioOverview, isStudioCity, isTarnovoOverview, vtOffer, nearestStudio, areaMeta, studioAddr, faqItems, locationObj.pathname]));
 
   return (
     <div className="min-h-screen bg-background-50">
@@ -251,11 +276,21 @@ export default function LandingPage({ title, description, location, service, can
 
             <div className="mb-8 md:mb-12">
               <h1 className="page-title text-foreground-950 mb-4">
-                {isStudioCity ? `${service} ${location === 'Велико Търново' ? 'във' : 'в'} ${location}` : `${service} за клиенти от ${location}`}
+                {isTarnovoOverview ? 'Масажи и цени във Велико Търново' : isStudioCity ? `${service} ${location === 'Велико Търново' ? 'във' : 'в'} ${location}` : `${service} за клиенти от ${location}`}
               </h1>
               <p className="text-base text-foreground-600 max-w-2xl leading-relaxed">
-                {description}
+                {vtServiceIntro || description}
               </p>
+              {vtOffer && (
+                <div className="mt-5">
+                  <p className="text-foreground-700 mb-2"><strong>{vtOffer.price} €</strong> за {vtOffer.duration.slice(2, -1)} минути · бул. „България“ 72</p>
+                  {isVtAnticellulite && <p className="text-foreground-700 mb-2">Пакет от 10 процедури · <strong>175 €</strong></p>}
+                  <div className="flex flex-wrap gap-4 mt-4 items-center">
+                    <Link to="/rezervaciya" className="button-primary">Запази час</Link>
+                    <Link to={VT_STUDIO_PATH} className="text-link">Всички цени в Търново</Link>
+                  </div>
+                </div>
+              )}
               {!isStudioCity && areaMeta && (
                 <p className="mt-3 text-sm text-foreground-500 leading-relaxed">
                   NP Massage Studio обслужва клиенти от <strong>{location}</strong> и региона в професионалното си студио в <strong>{nearestStudio}</strong> — само на <strong>{areaMeta.timeMin} минути</strong> път. Предлагаме пълната гама от масажни услуги: класически, спортен, антицелулитен масаж, ароматерапия и частичен масаж на гръб.
@@ -293,7 +328,8 @@ export default function LandingPage({ title, description, location, service, can
 }
 
 function StudioPriceList({ location }: { location: string }) {
-  const items = serviceSeoItems(false);
+  const items = VT_SERVICES;
+  const isTarnovo = location === 'Велико Търново';
   return (
     <section className="bg-background-100 rounded-2xl p-5 md:p-8 border border-background-200/70 mb-10 md:mb-14" aria-labelledby="studio-prices-title">
       <h2 id="studio-prices-title" className="font-heading text-2xl md:text-3xl font-medium text-foreground-950 mb-3">Масажи и цени</h2>
@@ -307,7 +343,7 @@ function StudioPriceList({ location }: { location: string }) {
           {items.map(item => (
             <tr key={item.slug} className="border-t border-background-200/70">
               <th scope="row" className="pr-3 py-2 font-medium">
-                <Link to={`/uslugi/${item.slug}`} className="inline-flex items-center min-h-[44px] text-primary-700 underline underline-offset-4">{item.name}</Link>
+                <Link to={isTarnovo ? item.vtPath : `/uslugi/${item.slug}`} className="inline-flex items-center min-h-[44px] text-primary-700 underline underline-offset-4">{item.name}</Link>
               </th>
               <td className="pr-3 py-2 whitespace-nowrap tabular-nums text-foreground-700">{item.duration.replace(/^PT(\d+)M$/, '$1')} мин</td>
               <td className="py-2 text-right whitespace-nowrap tabular-nums font-semibold text-foreground-900">{item.price} €</td>
@@ -315,7 +351,14 @@ function StudioPriceList({ location }: { location: string }) {
           ))}
         </tbody>
       </table>
+      {isTarnovo && <p className="text-sm text-foreground-700 mt-4">Антицелулитен пакет · 10 процедури за <strong>175 €</strong></p>}
       <p className="text-sm text-foreground-600 mt-5">{STUDIO_ADDRESSES[location].address}, {location}. <Link to="/lokacii" className="inline-flex items-center min-h-[44px] font-medium text-primary-700 underline underline-offset-4">Адрес и упътване</Link></p>
+      {isTarnovo && (
+        <div className="flex flex-wrap gap-4 mt-4 items-center">
+          <Link to="/rezervaciya" className="button-primary">Запази час във Велико Търново</Link>
+          <Link to="/podari-masazh" className="text-link">Подари ваучер за масаж</Link>
+        </div>
+      )}
     </section>
   );
 }

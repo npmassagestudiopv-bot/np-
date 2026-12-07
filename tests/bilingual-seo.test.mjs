@@ -90,11 +90,11 @@ test('English page schemas describe English content and use real service URLs', 
 
 test('Local studio price comparisons publish real services, matching prices and working destinations', () => {
   const expected = [
-    ['klasicheski-masazh', '60 мин', '25 €'],
-    ['sporten-masazh', '60 мин', '25 €'],
-    ['anticeluliten-masazh', '40 мин', '20 €'],
-    ['aromaterapiya', '60 мин', '30 €'],
-    ['masazh-na-grab', '40 мин', '15 €'],
+    ['klasicheski-masazh', 'klassicheski-masazh', '60 мин', '25 €'],
+    ['sporten-masazh', 'sporten-masazh', '60 мин', '25 €'],
+    ['anticeluliten-masazh', 'anticeluliten-masazh', '40 мин', '20 €'],
+    ['aromaterapiya', 'aromaterapiya', '60 мин', '30 €'],
+    ['masazh-na-grab', 'masazh-grab', '40 мин', '15 €'],
   ];
   for (const path of ['/masazhi-veliko-tarnovo', '/masazhi-pavlikeni']) {
     const d = pages.get(path).document;
@@ -103,9 +103,9 @@ test('Local studio price comparisons publish real services, matching prices and 
     const rows = [...table.querySelectorAll('tbody tr')];
     assert.equal(rows.length, expected.length, path);
     rows.forEach((row, index) => {
-      const [slug, duration, price] = expected[index];
+      const [slug, localSlug, duration, price] = expected[index];
       const link = row.querySelector('a');
-      const target = `/uslugi/${slug}`;
+      const target = path.endsWith('tarnovo') ? `/${localSlug}-veliko-tarnovo` : `/uslugi/${slug}`;
       assert.equal(link.getAttribute('href'), target, path);
       assert.ok(pages.has(target), target);
       assert.ok(link.textContent.trim(), path);
@@ -115,7 +115,7 @@ test('Local studio price comparisons publish real services, matching prices and 
   const catalog = [...pages.get('/masazhi-veliko-tarnovo').document.querySelectorAll('script[type="application/ld+json"]')]
     .map(script => JSON.parse(script.textContent)).find(schema => schema['@type'] === 'OfferCatalog');
   assert.ok(catalog);
-  assert.deepEqual(catalog.itemListElement.map(entry => entry.item.price + ' €'), expected.map(row => row[2]));
+  assert.deepEqual(catalog.itemListElement.map(entry => entry.item.price + ' €'), expected.map(row => row[3]));
 });
 
 test('Public service cards keep real prices, durations and localized booking destinations', () => {

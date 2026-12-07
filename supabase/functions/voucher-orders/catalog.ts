@@ -54,12 +54,17 @@ export function euros(cents: number) {
 
 export const VOUCHER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function isDisallowedControlCharacter(character: string) {
+  const code = character.charCodeAt(0);
+  return (code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127;
+}
+
 export function parseVoucher(value: unknown): VoucherFields {
   if (!value || typeof value !== 'object') throw new Error('Въведете данните за ваучера.');
   const input = value as Record<string, unknown>;
   function field(key: string, limit: number) {
     const value = typeof input[key] === 'string' ? input[key].normalize('NFC').trim() : '';
-    if (value.length > limit || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value)) {
+    if (value.length > limit || Array.from(value).some(isDisallowedControlCharacter)) {
       throw new Error('Проверете дължината и символите във формата.');
     }
     return value;

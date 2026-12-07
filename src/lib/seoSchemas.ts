@@ -10,7 +10,6 @@ const SAME_AS = [
   'https://www.instagram.com/np_massage_studio/',
   'https://www.tiktok.com/@npmassagestudio',
   'https://www.zlatnafirma.eu/company/np-massage-studio-masazhno-studio-veliko-trnovo-1214442',
-  'https://www.oink.bg/search/veliko-tarnovo/masazhi',
   'https://www.orlizdrave.eu/profile-32280-np-massage-studio',
   'https://www.google.com/maps/place/NP+Massage+Studio+%7C+%D0%9C%D0%B0%D1%81%D0%B0%D0%B6%D0%BD%D0%BE+%D1%81%D1%82%D1%83%D0%B4%D0%B8%D0%BE+%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE+%D0%A2%D1%8A%D1%80%D0%BD%D0%BE%D0%B2%D0%BE/@43.080935,25.6127656,17z',
 ];

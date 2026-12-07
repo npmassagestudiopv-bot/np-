@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const legacyRedirects = require('../src/router/legacyRedirects.json');
 
 const escape = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const absolute = (value, base) => new URL(value, base).href;
@@ -74,6 +75,15 @@ async function main() {
     }
     const { html, seo } = await renderPage('/404', posts);
     fs.writeFileSync(path.join(out, '404.html'), cleanTemplate.replace('</head>', `${seoHead(seo, base, 'bg')}\n</head>`).replace('<div id="root"></div>', `<div id="root">${html}</div>`));
+    const canonicalPaths = new Set(results.filter((page) => !page.noIndex && absolute(page.path, base) === page.canonical).map((page) => page.path));
+    for (const [from, to] of Object.entries(legacyRedirects)) {
+      if (!canonicalPaths.has(to) || results.some((page) => page.path === from)) throw new Error(`Invalid legacy redirect: ${from} → ${to}`);
+      const target = escape(absolute(to, base));
+      const dir = path.join(out, from.slice(1));
+      // The document redirects even on a static host without configurable HTTP redirects.
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>Страницата е преместена</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><main><p>Страницата е преместена. <a href="${target}">Отвори актуалния адрес</a>.</p></main></body></html>`);
+    }
     fs.writeFileSync(sitemapPath, sitemap.replace(/<url>\s*([\s\S]*?)<\/url>/g, (entry, body) => excluded.has(body.match(/<loc>(.*?)<\/loc>/)[1]) ? '' : entry));
     fs.writeFileSync(path.join(out, 'prerender-manifest.json'), JSON.stringify(results, null, 2));
     console.log(`[SEO] Pre-rendered ${results.length} real routes; removed ${excluded.size} noindex/non-canonical URLs from the build sitemap.`);

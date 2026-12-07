@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import AutoImport from "unplugin-auto-import/vite";
+import legacyRedirects from "./src/router/legacyRedirects.json" with { type: "json" };
 // import { readdyJsxRuntimeProxyPlugin } from "./vite.jsx-runtime-proxy";
 
 function staticSeoPages(): Plugin {
@@ -31,7 +32,8 @@ function staticSeoPages(): Plugin {
           execFileSync(process.execPath, [resolve(import.meta.dirname, "scripts/generate-static-pages.cjs"), "--out-dir", staging], { stdio: "inherit" });
 
           const pages = JSON.parse(readFileSync(join(staging, "prerender-manifest.json"), "utf8")) as Array<{ path: string }>;
-          const documents = ["index.html", "404.html", "sitemap.xml", "prerender-manifest.json", ...pages.map(({ path }) => path === "/" ? "index.html" : `${path.slice(1)}/index.html`)];
+          const routes = [...pages.map(({ path }) => path), ...Object.keys(legacyRedirects)];
+          const documents = ["404.html", "sitemap.xml", "prerender-manifest.json", ...routes.map((path) => path === "/" ? "index.html" : `${path.slice(1)}/index.html`)];
           for (const fileName of new Set(documents)) {
             const source = readFileSync(join(staging, fileName));
             const existing = bundle[fileName];
