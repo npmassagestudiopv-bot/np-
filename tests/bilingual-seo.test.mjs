@@ -88,6 +88,17 @@ test('English page schemas describe English content and use real service URLs', 
   }
 });
 
+test('Both voucher pages share their own cover from the initial HTML', () => {
+  for (const path of ['/vaucheri', '/en/vouchers']) {
+    const { document, canonical } = pages.get(path);
+    const cover = document.querySelector('main img').src;
+    assert.match(cover, /^https:\/\/public\.readdy\.ai\/ai\/img_res\/.+\.jpg$/);
+    assert.equal(document.querySelector('meta[property="og:image"]').content, cover);
+    assert.equal(document.querySelector('meta[name="twitter:image"]').content, cover);
+    assert.equal(document.querySelector('meta[property="og:url"]').content, canonical);
+  }
+});
+
 test('Local studio price comparisons publish real services, matching prices and working destinations', () => {
   const expected = [
     ['klasicheski-masazh', 'klassicheski-masazh', '60 мин', '25 €'],
