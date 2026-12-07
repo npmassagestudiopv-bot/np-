@@ -1,4 +1,4 @@
-import { euros, LOCATIONS, VOUCHERS, type VoucherFields } from '../../../supabase/functions/voucher-orders/catalog';
+import { euros, LOCATIONS, VOUCHERS, type VoucherFields } from '@/lib/voucherCatalog';
 import './voucher.css';
 
 export function VoucherPreview({ value }: { value: VoucherFields }) {

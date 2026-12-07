@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { euros, parseVoucher, VOUCHERS, type VoucherFields, type VoucherOrder } from '../../../../supabase/functions/voucher-orders/catalog';
+import { euros, parseVoucher, VOUCHERS, type VoucherFields, type VoucherOrder } from '@/lib/voucherCatalog';
 import { downloadVoucher, voucherAction } from '@/lib/voucherOrders';
 import { VoucherForm, VoucherPreview } from '@/pages/gift-voucher/VoucherForm';
 import AdminLayout from '../components/AdminLayout';
