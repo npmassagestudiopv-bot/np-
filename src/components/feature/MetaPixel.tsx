@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { consentChangeEvent, trackPageView } from '@/lib/metaPixel';
+import { consentChangeEvent } from '@/lib/cookieConsent';
+import { trackPageView } from '@/lib/metaPixel';
 
 export default function MetaPixel() {
   const { pathname, key } = useLocation();

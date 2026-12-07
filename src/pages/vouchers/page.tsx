@@ -1,8 +1,8 @@
 import { voucherFaqEn } from '@/mocks/englishFaqs';
 import { localizePageSeo } from '@/lib/localizedSeo';
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { trackVoucherLead } from '@/lib/metaPixel';
+import { trackVoucherRequest } from '@/lib/siteAnalytics';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -170,6 +170,7 @@ export default function VouchersPage() {
         body: data.toString(),
       });
       if (res.ok) {
+        trackVoucherRequest('catalog');
         if (voucher) trackVoucherLead(crypto.randomUUID(), Number.parseFloat(voucher.price));
         setFormStatus('success');
         form.reset();
@@ -190,7 +191,6 @@ export default function VouchersPage() {
 
         <section className="w-full px-4 md:px-6 lg:px-10 py-14 md:py-20">
           <div className="max-w-5xl mx-auto">
-            {!isEn && <p className="mb-8 text-foreground-700">Ако искаш да добавиш име и посвещение, <Link to="/podari-masazh" className="text-link">създай персонализиран ваучер за масаж</Link>.</p>}
             <HowItWorks isEn={isEn} />
 
             <VoucherSelector

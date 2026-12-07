@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import MobileBottomCta from '@/components/feature/MobileBottomCta';
+import { tarnovoBookingPath } from '@/lib/bookingLinks';
 import { serviceSeoItems } from '@/lib/serviceSeo';
 import FaqAccordion from '@/components/feature/FaqAccordion';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -17,6 +18,7 @@ import {
   buildWebPageSchema,
   buildPlaceSchema,
   buildOfferCatalogSchema,
+  VT_MAP,
 } from '@/lib/seoSchemas';
 import { LOCATION_INTROS, SERVICE_BENEFITS, VALUE_PROPOSITIONS, OUTREACH_TRAVEL_INFO } from '@/mocks/landingSeoContent';
 
@@ -286,7 +288,7 @@ export default function LandingPage({ title, description, location, service, can
                   <p className="text-foreground-700 mb-2"><strong>{vtOffer.price} €</strong> за {vtOffer.duration.slice(2, -1)} минути · бул. „България“ 72</p>
                   {isVtAnticellulite && <p className="text-foreground-700 mb-2">Пакет от 10 процедури · <strong>175 €</strong></p>}
                   <div className="flex flex-wrap gap-4 mt-4 items-center">
-                    <Link to="/rezervaciya" className="button-primary">Запази час</Link>
+                    <Link to={tarnovoBookingPath(vtOffer.bookingId)} className="button-primary">Запази час</Link>
                     <Link to={VT_STUDIO_PATH} className="text-link">Всички цени в Търново</Link>
                   </div>
                 </div>
@@ -299,6 +301,18 @@ export default function LandingPage({ title, description, location, service, can
             </div>
 
             {isStudioOverview && <StudioPriceList location={location} />}
+            {isTarnovoOverview && (
+              <section className="mb-10 md:mb-14" aria-labelledby="tarnovo-visit-title">
+                <h2 id="tarnovo-visit-title" className="font-heading text-2xl md:text-3xl font-medium text-foreground-950 mb-3">Посещение на студиото във Велико Търново</h2>
+                <address className="not-italic text-foreground-800">NP Massage Studio, бул. „България“ 72</address>
+                <p className="text-foreground-700 mt-2">Пн–Пт 09:00–19:00 · Събота 09:00–17:00 · Неделя 10:00–16:00</p>
+                <p className="text-foreground-700 mt-2">Изберете дата и свободен час. След заявката ще се свържем с вас за потвърждение.</p>
+                <div className="flex flex-wrap gap-4 mt-4 items-center">
+                  <a href={VT_MAP} target="_blank" rel="noopener noreferrer" data-contact-action="directions" className="text-link">Упътване в Google Maps</a>
+                  <a href="tel:+359988926120" className="text-link">Обадете се на 0988 926 120</a>
+                </div>
+              </section>
+            )}
             <LandingWhy whyItems={whyItems} isStudioCity={isStudioCity} service={service} location={location} nearestStudio={nearestStudio} />
             <LandingCta service={service} location={location} isStudioCity={isStudioCity} />
             <LandingSeoContent service={service} location={location} isStudioCity={isStudioCity} nearestStudio={nearestStudio} areaMeta={areaMeta} />
@@ -355,8 +369,8 @@ function StudioPriceList({ location }: { location: string }) {
       <p className="text-sm text-foreground-600 mt-5">{STUDIO_ADDRESSES[location].address}, {location}. <Link to="/lokacii" className="inline-flex items-center min-h-[44px] font-medium text-primary-700 underline underline-offset-4">Адрес и упътване</Link></p>
       {isTarnovo && (
         <div className="flex flex-wrap gap-4 mt-4 items-center">
-          <Link to="/rezervaciya" className="button-primary">Запази час във Велико Търново</Link>
-          <Link to="/podari-masazh" className="text-link">Подари ваучер за масаж</Link>
+          <Link to={tarnovoBookingPath()} className="button-primary">Запази час във Велико Търново</Link>
+          <Link to="/vaucheri" className="text-link">Подари ваучер за масаж</Link>
         </div>
       )}
     </section>

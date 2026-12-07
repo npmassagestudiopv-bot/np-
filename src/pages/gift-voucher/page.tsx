@@ -5,6 +5,7 @@ import Footer from '@/components/feature/Footer';
 import { useSeo } from '@/hooks/useSeo';
 import { buildWebPageSchema } from '@/lib/seoSchemas';
 import { trackVoucherLead } from '@/lib/metaPixel';
+import { trackVoucherRequest } from '@/lib/siteAnalytics';
 import { voucherAction } from '@/lib/voucherOrders';
 import { euros, NEW_VOUCHER, parseVoucher, VOUCHERS } from '../../../supabase/functions/voucher-orders/catalog';
 import { VoucherForm, VoucherPreview } from './VoucherForm';
@@ -44,6 +45,7 @@ export default function GiftVoucherPage() {
         id: requestId.current, data, website: new FormData(event.currentTarget).get('website'),
       });
       setReference(result.code);
+      trackVoucherRequest('personalized');
       trackVoucherLead(result.code, VOUCHERS[data.product].cents * data.quantity / 100);
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : 'Опитайте отново.');

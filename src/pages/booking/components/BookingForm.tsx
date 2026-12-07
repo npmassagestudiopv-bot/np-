@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { getBookingOps } from '@/lib/supabase';
 import { availabilityIsReady, isPastStudioSlot, studioNow } from '@/lib/bookingAvailability';
 import { useLocalizedNav } from '@/hooks/useLocalizedNav';
+import { trackBookingRequest } from '@/lib/siteAnalytics';
 
 const timeSlots = [
   '09:00', '10:00', '11:00', '12:00', '13:00', '14:00',
@@ -49,17 +50,17 @@ const locations = [
 
 export default function BookingForm() {
   const { t } = useTranslation();
-  const { isEn } = useLocalizedNav();
+  const { isEn, location } = useLocalizedNav();
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    service: '',
-    location: '',
-    appointment_date: '',
-    appointment_time: '',
-    message: '',
+  const [formData, setFormData] = useState(() => {
+    const search = new URLSearchParams(location.search);
+    const service = services.find(item => item.key === search.get('service'));
+    const studio = locations.find(item => item.key === search.get('location'));
+    return {
+      name: '', email: '', phone: '',
+      service: service?.key ?? '', location: studio?.key ?? '',
+      appointment_date: '', appointment_time: '', message: '',
+    };
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<'idle' | 'success' | 'error' | 'slotTaken'>('idle');
@@ -201,8 +202,9 @@ export default function BookingForm() {
         setDayBlocked(true);
         setFormData((prev) => ({ ...prev, appointment_time: '' }));
         setErrors((prev) => ({ ...prev, appointment_date: isEn ? "The studio is closed on this date. Please choose another date." : "Този ден е почивен. Моля, изберете друга дата." }));
-      } else {
+      } else if (result?.success === true) {
         setStatus('success');
+        trackBookingRequest(formData.service, formData.location);
         setFormData({
           name: '', email: '', phone: '', service: '', location: '',
           appointment_date: '', appointment_time: '', message: '',
@@ -210,6 +212,8 @@ export default function BookingForm() {
         setTouched({});
         setErrors({});
         setTakenSlots([]);
+      } else {
+        setStatus('error');
       }
     } catch {
       setStatus('error');
