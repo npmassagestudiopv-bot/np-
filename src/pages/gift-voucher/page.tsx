@@ -7,7 +7,7 @@ import { buildWebPageSchema } from '@/lib/seoSchemas';
 import { trackVoucherLead } from '@/lib/metaPixel';
 import { trackVoucherRequest } from '@/lib/siteAnalytics';
 import { voucherAction } from '@/lib/voucherOrders';
-import { euros, NEW_VOUCHER, parseVoucher, VOUCHERS } from '../../../supabase/functions/voucher-orders/catalog';
+import { euros, NEW_VOUCHER, parseVoucher, VOUCHERS } from '@/lib/voucherCatalog';
 import { VoucherForm, VoucherPreview } from './VoucherForm';
 
 const title = 'Персонализиран ваучер за масаж във Велико Търново | NP Massage Studio';

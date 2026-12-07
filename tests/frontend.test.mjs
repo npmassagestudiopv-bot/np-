@@ -209,6 +209,13 @@ test('Tarnovo links preselect a supported service and studio', async () => {
   assert.equal(document.querySelectorAll('#booking-form button[aria-pressed="true"]').length, 0);
 });
 
+test('Readdy and Supabase builds use the same voucher catalogue and validation', () => {
+  const browserCatalogue = readFileSync(new URL('../src/lib/voucherCatalog.ts', import.meta.url), 'utf8');
+  const edgeCatalogue = readFileSync(new URL('../supabase/functions/voucher-orders/catalog.ts', import.meta.url), 'utf8');
+  // Readdy does not include supabase/ when it compiles the site.
+  assert.equal(browserCatalogue, edgeCatalogue, 'Copy catalog.ts to src/lib/voucherCatalog.ts when changing the voucher contract');
+});
+
 test('Analytics loads only with consent and records only non-personal conversion fields', async () => {
   const analytics = await server.ssrLoadModule('/src/lib/siteAnalytics.ts');
   const consent = (allowed) => window.localStorage.setItem('np_cookie_consent', JSON.stringify({ accepted: true, analytics: allowed }));
