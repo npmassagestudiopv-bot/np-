@@ -18,7 +18,7 @@ import {
   buildProductSchema,
 } from '@/lib/seoSchemas';
 
-const VOUCHER_COVER = 'https://public.readdy.ai/ai/img_res/06c4ee2cc68d24d596802be5738d65c4.jpg';
+const VOUCHER_COVER = 'https://cdn.jsdelivr.net/gh/npmassagestudiopv-bot/np-@dabdcbdbab258d80d176714225e80175c65109c1/public/voucher-assets/voucher-cover.jpg';
 
 const VOUCHER_OPTIONS = [
   {
