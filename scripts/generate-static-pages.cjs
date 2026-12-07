@@ -82,7 +82,10 @@ async function main() {
       const dir = path.join(out, from.slice(1));
       // The document redirects even on a static host without configurable HTTP redirects.
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>Страницата е преместена</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><main><p>Страницата е преместена. <a href="${target}">Отвори актуалния адрес</a>.</p></main></body></html>`);
+      const english = to.startsWith('/en/');
+      const title = english ? 'This page has moved' : 'Страницата е преместена';
+      const label = english ? 'Open the current page' : 'Отвори актуалния адрес';
+      fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="${english ? 'en' : 'bg'}"><head><meta charset="utf-8"><title>${title}</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><main><p>${title}. <a href="${target}">${label}</a>.</p></main></body></html>`);
     }
     fs.writeFileSync(sitemapPath, sitemap.replace(/<url>\s*([\s\S]*?)<\/url>/g, (entry, body) => excluded.has(body.match(/<loc>(.*?)<\/loc>/)[1]) ? '' : entry));
     fs.writeFileSync(path.join(out, 'prerender-manifest.json'), JSON.stringify(results, null, 2));

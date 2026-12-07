@@ -70,9 +70,6 @@ const routes: RouteObject[] = [
   { path: "/en/services", element: <LazyPage><ServicesPage /></LazyPage> },
   { path: "/uslugi/:slug", element: <LazyPage><ServiceDetailPage /></LazyPage> },
   { path: "/en/services/:slug", element: <LazyPage><ServiceDetailPage /></LazyPage> },
-  // Redirect misspelled "aromatherapy" → "aromaterapiya"
-  { path: "/uslugi/aromatherapy", element: <Navigate to="/uslugi/aromaterapiya" replace /> },
-  { path: "/en/services/aromatherapy", element: <Navigate to="/en/services/aromaterapiya" replace /> },
   { path: "/za-nas", element: <LazyPage><AboutPage /></LazyPage> },
   { path: "/en/about", element: <LazyPage><AboutPage /></LazyPage> },
   { path: "/lokacii", element: <LazyPage><LocationsPage /></LazyPage> },
